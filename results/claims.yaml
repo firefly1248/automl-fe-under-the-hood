@@ -1180,7 +1180,7 @@
   stat: count
   value: 90
   approved_value: 90
-  approved_git_sha: f0109c2-dirty
+  approved_git_sha: c33fc75
   tolerance: 0
 - id: s2_map_confirmed_source
   section: 2
@@ -1190,7 +1190,7 @@
   stat: count
   value: 31
   approved_value: 31
-  approved_git_sha: f0109c2-dirty
+  approved_git_sha: c33fc75
   tolerance: 0
 - id: s2_map_confirmed_run
   section: 2
@@ -2004,7 +2004,7 @@
   data: results/figures/article/transform_map_automl.csv
   data_hash: 3c75ffd4577a5cb9
   approved_data_hash: 3c75ffd4577a5cb9
-  approved_git_sha: f0109c2-dirty
+  approved_git_sha: c33fc75
 - id: s2_fig_transform_map_generators
   section: 2
   kind: figure
