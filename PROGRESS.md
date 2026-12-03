@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-03: second route to the TabPrep generators
+
+- `inventory.py` now records `ag.model_specific_feature_generator_kwargs` (`exp01_presets.csv`: `has_fg_kwargs`;
+  `exp01_portfolio.csv`: `prefix`, `has_fg_kwargs`, `fg_chain`); the other exp01 outputs are unchanged. 4 claims added
+  (1,009 in the register), approved by unanimous three-model check (review 18): `s2_fg_kwargs_configs` (2 plain `GBM` Prep configs), `s2_fg_kwargs_groupby_configs` (2, with
+  GroupBy), `s2_tabprep_route_presets` (12 preset names by either route), `s2_tabprep_route_default_presets` (6 without
+  `_v150`). They refine the approved `s2_gbm_prep_presets` and `s2_gbm_prep_default_presets`, which stay as they are.
+  The exp01 README, IMPLEMENTATION_PLAN.md section 1.2 and the alt text of `transform_map_automl.png` (group-by cell
+  holds for `GBM_PREP` only) say so; the map image is unchanged.
+
 ## 2026-12-03: why `_r13`
 
 - The reason for `_r13` as the `GBM_PREP` configuration used was not recorded; reconstructed in the exp01 README from
@@ -7,11 +17,11 @@
   register), approved by unanimous three-model check (reviews 16 and 17): `s2_r13_shared_prep_configs` (7 of 14 share its prep chain), `s2_portfolio_cpu_n_configs` (50),
   `s2_r13_priority_cpu` (-2), `s2_portfolio_cpu_above_r13` (1, CatBoost `_c1`), `s2_gbm_prep_above_r13_cpu` (0),
   `s2_r13_priority_gpu` (-14), `s2_gbm_prep_above_r13_gpu` (0).
-- Open: AutoGluon 1.6.3 `extreme_quality` and `noncommercial` reach a TabPrep-style chain through a plain `GBM` config
+- Open then, resolved in the entry above: AutoGluon 1.6.3 `extreme_quality` and `noncommercial` reach a TabPrep-style chain through a plain `GBM` config
   (`ag.model_specific_feature_generator_kwargs`), which the inventory missed. The approved text of
   `s2_gbm_prep_presets` ("the only model that reaches the TabPrep generators") is wrong as written; that of
   `s2_gbm_prep_default_presets` is true but incomplete (values unchanged). IMPLEMENTATION_PLAN.md section 1.2 (heading
-  "only behind `GBM_PREP`", "used only by model key `GBM_PREP`") says the same. The exp01 README bullet now says
+  "only behind `GBM_PREP`", "used only by model key `GBM_PREP`") said the same. The exp01 README bullet then said
   "through `ag.prep_params`".
 
 ## 2026-12-03: v1.2 round after the external review

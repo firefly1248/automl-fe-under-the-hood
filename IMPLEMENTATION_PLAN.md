@@ -58,7 +58,7 @@ timestamp plus `year, month, day, dayofweek`, `TextSpecialFeatureGenerator`,
 vision identity / IsNan), post steps (`DropUnique`, drop duplicates). It builds no arithmetic,
 interaction or target-encoding features.
 
-### 1.2 TabPrep-style generators exist, but only behind `GBM_PREP`
+### 1.2 TabPrep-style generators exist, but only behind `GBM_PREP` and a plain `GBM` Prep config
 Generators in `autogluon.features.generators`:
 - `ArithmeticFeatureGenerator` (`arithmetic/preprocessor.py`): `selection_method="random"`,
   `max_order=3`, `max_base_feats=150`, `max_new_feats=2000`, `interaction_types=["/","*","-","+"]`,
@@ -73,8 +73,11 @@ Generators in `autogluon.features.generators`:
 - `GroupByFeatureGenerator` (`groupby.py`): `max_features=500`, mean and pct_rank, relative ratio.
 - `RandomSubsetFeatureCompressionGenerator` (`rsfc.py`), plus `frequency.py`, `binned.py`, `cat_as_num.py`.
 
-They are used only by model key `GBM_PREP` (`PrepLGBModel`, `models/tabprep/prep_mixin.py`) through
-`ag.prep_params`. The typical config (`_r13`) is
+Of these, Arithmetic, CatInteraction and OOF-TE are used by model key `GBM_PREP` (`PrepLGBModel`,
+`models/tabprep/prep_mixin.py`) through `ag.prep_params`. Found later and not studied here: a plain `GBM` config
+(`name_prefix` Prep), one in each of `commercial_2026_08_05` (`extreme_quality`) and `noncommercial_2026_08_05`
+(`noncommercial`), reaches them through `ag.model_specific_feature_generator_kwargs` and adds GroupBy and RSFC
+(`s2_fg_kwargs_configs`, `s2_tabprep_route_presets`). The typical `GBM_PREP` config (`_r13`) is
 `[[[Arithmetic], [CatInteraction(passthrough=True), OOFTE]]]`: one group with **two parallel
 branches whose outputs are concatenated**. Arithmetic does not feed CatInteraction or TE; only
 CatInteraction feeds OOF-TE. The group is wrapped in a `BulkFeatureGenerator` with
@@ -92,7 +95,7 @@ The 14 `GBM_PREP` configs in the cpu 2025-12-18 portfolio differ: 7 use both bra
 - Presets using them: `best_quality_v150`, `high_quality_v150` (cpu portfolio),
   `extreme_quality_v150` (gpu portfolio). Aliases: `best_v150`, `high_v150`, `extreme_v150`.
 - `best_quality` and `high_quality` use `"zeroshot"` = the 2023 portfolio (no `GBM_PREP`).
-- `extreme_quality` uses `commercial_2026_08_05` (no `GBM_PREP`).
+- `extreme_quality` uses `commercial_2026_08_05` (no `GBM_PREP`, but see the plain `GBM` Prep config in 1.2).
 - The default preset is `medium_quality` (`hyperparameters="default"`, no `GBM_PREP`).
 - `best_quality_v150` sets `num_stack_levels=0` and an early-stopping callback; `best_quality`
   stacks with `dynamic_stacking="auto"`.

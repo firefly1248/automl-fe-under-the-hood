@@ -11817,3 +11817,56 @@
   value: -14.0
   approved_value: -14.0
   approved_git_sha: 05f02f0
+- id: s2_fg_kwargs_configs
+  section: 2
+  text: 'number of configs in all AutoGluon 1.6.3 portfolios that carry ag.model_specific_feature_generator_kwargs,
+    a feature-generator chain that the base model class (AbstractModel.preprocess) fits before training, all of
+    them plain GBM configs with name_prefix Prep: one in each of commercial_2026_08_05 (extreme_quality) and noncommercial_2026_08_05
+    (noncommercial); this route bypasses GBM_PREP and ag.prep_params, so GBM_PREP is not the only model that reaches
+    the TabPrep generators, as the text of s2_gbm_prep_presets says'
+  source: results/tidy/exp01_portfolio.csv
+  query: has_fg_kwargs & model=='GBM' & prefix=='Prep'
+  stat: count
+  tolerance: 0
+  value: 2
+  approved_value: 2
+  approved_git_sha: c8af8c5-dirty
+- id: s2_fg_kwargs_groupby_configs
+  section: 2
+  text: 'number of those configs (s2_fg_kwargs_configs) whose chain contains GroupByFeatureGenerator, RandomSubsetFeatureCompressionGenerator,
+    ArithmeticFeatureGenerator, CategoricalInteractionFeatureGenerator, OOFTargetEncodingFeatureGenerator and SpearmanFeatureSelector;
+    GroupBy is in no GBM_PREP config (exp01_prep_configs.csv: groupby False in all 19)'
+  source: results/tidy/exp01_portfolio.csv
+  query: has_fg_kwargs & fg_chain.str.contains('GroupBy', na=False) & fg_chain.str.contains('RandomSubsetFeatureCompression',
+    na=False) & fg_chain.str.contains('Arithmetic', na=False) & fg_chain.str.contains('CategoricalInteraction',
+    na=False) & fg_chain.str.contains('OOFTargetEncoding', na=False) & fg_chain.str.contains('SpearmanFeatureSelector',
+    na=False)
+  stat: count
+  tolerance: 0
+  value: 2
+  approved_value: 2
+  approved_git_sha: c8af8c5-dirty
+- id: s2_tabprep_route_presets
+  section: 2
+  text: 'number of AutoGluon 1.6.3 preset names, aliases included, whose portfolio reaches the TabPrep generators
+    by either route, GBM_PREP with ag.prep_params or a config with ag.model_specific_feature_generator_kwargs: the
+    6 of s2_gbm_prep_presets plus extreme_quality, extreme, eq, extreme_v160, noncommercial and noncommercial_v160'
+  source: results/tidy/exp01_presets.csv
+  query: has_GBM_PREP | has_fg_kwargs
+  stat: count
+  tolerance: 0
+  value: 12
+  approved_value: 12
+  approved_git_sha: c8af8c5-dirty
+- id: s2_tabprep_route_default_presets
+  section: 2
+  text: 'number of those preset names (s2_tabprep_route_presets) without the _v150 suffix: extreme_quality, extreme,
+    eq, extreme_v160, noncommercial and noncommercial_v160, all through the plain GBM Prep config (s2_fg_kwargs_configs);
+    refines s2_gbm_prep_default_presets, which counts GBM_PREP only'
+  source: results/tidy/exp01_presets.csv
+  query: (has_GBM_PREP | has_fg_kwargs) & ~preset.str.endswith('_v150')
+  stat: count
+  tolerance: 0
+  value: 6
+  approved_value: 6
+  approved_git_sha: c8af8c5-dirty

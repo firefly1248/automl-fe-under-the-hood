@@ -1,5 +1,5 @@
 """exp01 step 3: generator defaults, preset -> portfolio resolution, every `ag.prep_params` chain, every portfolio
-config with its priority.
+config with its priority and its `ag.model_specific_feature_generator_kwargs` chain.
 
 Run in the autogluon env. If the output differs from plan section 1, the script wins.
 """
@@ -15,6 +15,7 @@ from autogluon.tabular.configs.presets_configs import tabular_presets_alias, tab
 from afe.data.loaders import ROOT
 
 TIDY = ROOT / "results" / "tidy"
+FG = "ag.model_specific_feature_generator_kwargs"  # AbstractModel.preprocess fits this chain before training
 
 
 def generators() -> pd.DataFrame:
@@ -60,6 +61,7 @@ def presets() -> pd.DataFrame:
                 "hyperparameters": hp if isinstance(hp, str) or hp is None else "custom dict",
                 "has_GBM_PREP": "GBM_PREP" in models,
                 "n_GBM_PREP_configs": sum(m == "GBM_PREP" for m, _ in configs(portfolio)) if models else 0,
+                "has_fg_kwargs": any(FG in c for _, c in configs(portfolio)) if models else False,
                 "model_keys": ",".join(models),
                 "auto_stack": preset.get("auto_stack"),
                 "num_stack_levels": preset.get("num_stack_levels"),
@@ -107,7 +109,8 @@ def prep_configs() -> pd.DataFrame:
 
 def portfolio() -> pd.DataFrame:
     """Every config of every portfolio with its `ag_args.priority` (AutoGluon fits higher priority first; empty:
-    the model type's default priority; `has_prep`: has `ag.prep_params`)."""
+    the model type's default priority; `has_prep`: has `ag.prep_params`; `has_fg_kwargs`, `fg_chain`: has `FG`, its
+    generators)."""
     rows = []
     for option in get_hyperparameter_config_options():
         for model, cfg in configs(get_hyperparameter_config(option)):
@@ -117,8 +120,11 @@ def portfolio() -> pd.DataFrame:
                     "portfolio": option,
                     "model": model,
                     "suffix": ag_args.get("name_suffix"),
+                    "prefix": ag_args.get("name_prefix"),
                     "priority": ag_args.get("priority"),
                     "has_prep": "ag.prep_params" in cfg,
+                    "has_fg_kwargs": FG in cfg,
+                    "fg_chain": short(cfg[FG]["feature_generators"]) if FG in cfg else "",
                 }
             )
     return pd.DataFrame(rows)

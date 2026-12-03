@@ -7,7 +7,7 @@ TabPrep generators (`GBM_PREP`)?
 `cat_rare` singletons-only and n = 500 variants); `ArithmeticFeatureGenerator` alone and the `_r13`
 group (built by AutoGluon's own `get_preprocessor_tabprep`) on `hard_columns()`, `adult`, `diamonds`.
 `inventory.py`: generator defaults, preset -> portfolio resolution, every `ag.prep_params` chain, every
-portfolio config with its priority.
+portfolio config with its priority and its `ag.model_specific_feature_generator_kwargs` chain.
 
 **Outputs.** `results/tidy/exp01_types.csv`, `exp01_feature_metadata.json`, `exp01_generators.csv`,
 `exp01_presets.csv`, `exp01_prep_configs.csv`, `exp01_portfolio.csv`, `exp01_tabprep.csv`; AutoGluon logs in
@@ -23,9 +23,18 @@ portfolio config with its priority.
   type); `text_short` and `num_as_str` become category. `mixed` (numbers with "n/a") is typed as a
   datetime on every seed. `text_long` gives n-gram columns only at the larger n; `cat_rare` with
   singletons only is dropped.
-- Only `GBM_PREP` reaches the TabPrep generators through `ag.prep_params`: 14 cpu configs (7 both branches, 3 Arithmetic only,
-  3 CatInteraction + TE only, `_r21` empty), reached only by the `*_v150` presets
+- Only `GBM_PREP` reaches the TabPrep generators through `ag.prep_params`: 14 cpu configs (7 both branches,
+  3 Arithmetic only, 3 CatInteraction + TE only, `_r21` empty), reached only by the `*_v150` presets
   (`exp01_prep_configs.csv`, `exp01_presets.csv`).
+- A second route bypasses `GBM_PREP`: `ag.model_specific_feature_generator_kwargs`, a generator chain that the base
+  model class (`AbstractModel.preprocess`) fits before training. Two configs carry it, one plain `GBM` config
+  (`name_prefix` Prep) in each of `commercial_2026_08_05` (`extreme_quality`) and `noncommercial_2026_08_05`
+  (`noncommercial`). Both run GroupBy, RandomSubsetFeatureCompression, Arithmetic, and CategoricalInteraction feeding
+  OOF target encoding as parallel branches, then a Spearman selector on their joined output (`exp01_portfolio.csv`;
+  `s2_fg_kwargs_configs`, `s2_fg_kwargs_groupby_configs`). Counting both
+  routes, 12 preset names reach the TabPrep generators, 6 of them without the `_v150` suffix (`exp01_presets.csv`;
+  `s2_tabprep_route_presets`, `s2_tabprep_route_default_presets`). This project did not study that chain; GroupBy,
+  unused by every `GBM_PREP` config, is in the chain there.
 - Why `_r13` is the `GBM_PREP` configuration used. The plan calls it "the typical config" (IMPLEMENTATION_PLAN.md,
   section 1.2) without giving a reason; what follows is a reconstruction, not the original rationale. Its feature chain
   is the most common one: 7 of the 14 cpu configs (`_r13`, `_r41`, `_r31`, `_r17`, `_r34`, `_r32`, `_r7`) have
@@ -39,13 +48,8 @@ portfolio config with its priority.
   The choice matters differently by experiment. The `ag_tabprep` generator (exp01, exp04, exp05, exp07, exp10) and exp02
   `B_def` take only the `ag.prep_params*` keys (chain and `passthrough_types`), which the 7 share, so any of them gives
   the same features. exp02 `A`, `B` and the arms derived from them (`A_et0`, `B_et0`, `A_et0_*`) carry the `_r13`
-  model hyperparameters too, and another of the 7 could give other numbers there (not tested; exp02 README, "why `_r13` is weak").
-  The 14 `GBM_PREP` configs are not the only TabPrep-style chain in AutoGluon 1.6.3: the `commercial_2026_08_05`
-  portfolio of `extreme_quality` and the `noncommercial_2026_08_05` portfolio of `noncommercial` each hold a plain
-  `GBM` config (`name_prefix` Prep) whose `ag.model_specific_feature_generator_kwargs` chain GroupBy,
-  RandomSubsetFeatureCompression, Arithmetic, CategoricalInteraction with OOF target encoding, and a Spearman
-  selector. `inventory.py` reads only `ag.prep_params`, so `exp01_prep_configs.csv` does not list them, and this
-  project did not study that chain.
+  model hyperparameters too, and another of the 7 could give other numbers there (not tested; exp02 README,
+  "why `_r13` is weak").
 - `ArithmeticFeatureGenerator` with the default `selection_method="random"` applies no correlation
   filter; it recovers the planted `a/b` on `hard_columns()`. The `_r13` group leaves no `category`
   columns: TE replaces them (`exp01_tabprep.csv`).
