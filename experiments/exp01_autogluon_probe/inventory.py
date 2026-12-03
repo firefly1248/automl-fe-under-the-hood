@@ -1,4 +1,5 @@
-"""exp01 step 3: generator defaults, preset -> portfolio resolution, every `ag.prep_params` chain.
+"""exp01 step 3: generator defaults, preset -> portfolio resolution, every `ag.prep_params` chain, every portfolio
+config with its priority.
 
 Run in the autogluon env. If the output differs from plan section 1, the script wins.
 """
@@ -104,8 +105,28 @@ def prep_configs() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def portfolio() -> pd.DataFrame:
+    """Every config of every portfolio with its `ag_args.priority` (AutoGluon fits higher priority first; empty:
+    the model type's default priority; `has_prep`: has `ag.prep_params`)."""
+    rows = []
+    for option in get_hyperparameter_config_options():
+        for model, cfg in configs(get_hyperparameter_config(option)):
+            ag_args = cfg.get("ag_args", {})
+            rows.append(
+                {
+                    "portfolio": option,
+                    "model": model,
+                    "suffix": ag_args.get("name_suffix"),
+                    "priority": ag_args.get("priority"),
+                    "has_prep": "ag.prep_params" in cfg,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 if __name__ == "__main__":
     TIDY.mkdir(parents=True, exist_ok=True)
     generators().to_csv(TIDY / "exp01_generators.csv", index=False)
     presets().to_csv(TIDY / "exp01_presets.csv", index=False)
     prep_configs().to_csv(TIDY / "exp01_prep_configs.csv", index=False)
+    portfolio().to_csv(TIDY / "exp01_portfolio.csv", index=False)

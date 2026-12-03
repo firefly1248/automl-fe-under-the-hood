@@ -1,5 +1,19 @@
 # Progress
 
+## 2026-12-03: why `_r13`
+
+- The reason for `_r13` as the `GBM_PREP` configuration used was not recorded; reconstructed in the exp01 README from
+  a new inventory table, `exp01_portfolio.csv` (every portfolio config with its priority). 7 claims added (1,005 in the
+  register), approved by unanimous three-model check (reviews 16 and 17): `s2_r13_shared_prep_configs` (7 of 14 share its prep chain), `s2_portfolio_cpu_n_configs` (50),
+  `s2_r13_priority_cpu` (-2), `s2_portfolio_cpu_above_r13` (1, CatBoost `_c1`), `s2_gbm_prep_above_r13_cpu` (0),
+  `s2_r13_priority_gpu` (-14), `s2_gbm_prep_above_r13_gpu` (0).
+- Open: AutoGluon 1.6.3 `extreme_quality` and `noncommercial` reach a TabPrep-style chain through a plain `GBM` config
+  (`ag.model_specific_feature_generator_kwargs`), which the inventory missed. The approved text of
+  `s2_gbm_prep_presets` ("the only model that reaches the TabPrep generators") is wrong as written; that of
+  `s2_gbm_prep_default_presets` is true but incomplete (values unchanged). IMPLEMENTATION_PLAN.md section 1.2 (heading
+  "only behind `GBM_PREP`", "used only by model key `GBM_PREP`") says the same. The exp01 README bullet now says
+  "through `ag.prep_params`".
+
 ## 2026-12-03: v1.2 round after the external review
 
 - Added 475 claims (998 in the register), all approved by unanimous three-model check (reviews 12 to 15); the 523 earlier claims

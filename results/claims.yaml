@@ -11739,3 +11739,81 @@
   approved_value: 0.856187
   approved_git_sha: 07240e4
   tolerance: 0.000856187
+- id: s2_r13_shared_prep_configs
+  section: 2
+  text: 'number of GBM_PREP configs in the zeroshot_2025_12_18_cpu portfolio whose ag.prep_params and ag.prep_params.passthrough_types
+    equal those of _r13 (Arithmetic plus CategoricalInteraction and OOF target encoding): _r13, _r41, _r31, _r17,
+    _r34, _r32 and _r7'
+  source: results/tidy/exp01_prep_configs.csv
+  query: 'portfolio==''zeroshot_2025_12_18_cpu'' & prep_params==''[[[["ArithmeticFeatureGenerator", {}]], [["CategoricalInteractionFeatureGenerator",
+    {"passthrough": true}], ["OOFTargetEncodingFeatureGenerator", {}]]]]'' & passthrough_types==''{"invalid_raw_types":
+    ["category", "object"]}'''
+  stat: count
+  tolerance: 0
+  value: 7
+  approved_value: 7
+  approved_git_sha: f1fd668-dirty
+- id: s2_portfolio_cpu_n_configs
+  section: 2
+  text: number of model configs in the zeroshot_2025_12_18_cpu portfolio (best_quality_v150, high_quality_v150)
+  source: results/tidy/exp01_portfolio.csv
+  query: portfolio=='zeroshot_2025_12_18_cpu'
+  stat: count
+  tolerance: 0
+  value: 50
+  approved_value: 50
+  approved_git_sha: f1fd668-dirty
+- id: s2_r13_priority_cpu
+  section: 2
+  text: ag_args priority of GBM_PREP _r13 in the zeroshot_2025_12_18_cpu portfolio (AutoGluon fits higher priority
+    first)
+  source: results/tidy/exp01_portfolio.csv
+  query: portfolio=='zeroshot_2025_12_18_cpu' & model=='GBM_PREP' & suffix=='_r13'
+  stat: priority
+  tolerance: 0
+  value: -2.0
+  approved_value: -2.0
+  approved_git_sha: f1fd668-dirty
+- id: s2_portfolio_cpu_above_r13
+  section: 2
+  text: number of configs in the zeroshot_2025_12_18_cpu portfolio with a higher priority than GBM_PREP _r13 (-2),
+    so _r13 is second of the 50 (s2_portfolio_cpu_n_configs)
+  source: results/tidy/exp01_portfolio.csv
+  query: portfolio=='zeroshot_2025_12_18_cpu' & priority > -2
+  stat: count
+  tolerance: 0
+  value: 1
+  approved_value: 1
+  approved_git_sha: f1fd668-dirty
+- id: s2_gbm_prep_above_r13_gpu
+  section: 2
+  text: number of GBM_PREP configs in the zeroshot_2025_12_18_gpu portfolio (extreme_quality_v150) with a higher
+    priority than _r13 (s2_r13_priority_gpu)
+  source: results/tidy/exp01_portfolio.csv
+  query: portfolio=='zeroshot_2025_12_18_gpu' & model=='GBM_PREP' & priority > -14
+  stat: count
+  tolerance: 0
+  value: 0
+  approved_value: 0
+  approved_git_sha: f1fd668-dirty
+- id: s2_gbm_prep_above_r13_cpu
+  section: 2
+  text: 'number of GBM_PREP configs in the zeroshot_2025_12_18_cpu portfolio with a higher priority than _r13 (-2):
+    _r13 is the first of the 14'
+  source: results/tidy/exp01_portfolio.csv
+  query: portfolio=='zeroshot_2025_12_18_cpu' & model=='GBM_PREP' & priority > -2
+  stat: count
+  tolerance: 0
+  value: 0
+  approved_value: 0
+  approved_git_sha: f1fd668-dirty
+- id: s2_r13_priority_gpu
+  section: 2
+  text: ag_args priority of GBM_PREP _r13 in the zeroshot_2025_12_18_gpu portfolio (extreme_quality_v150)
+  source: results/tidy/exp01_portfolio.csv
+  query: portfolio=='zeroshot_2025_12_18_gpu' & model=='GBM_PREP' & suffix=='_r13'
+  stat: priority
+  tolerance: 0
+  value: -14.0
+  approved_value: -14.0
+  approved_git_sha: f1fd668-dirty
