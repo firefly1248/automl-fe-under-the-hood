@@ -1174,13 +1174,13 @@
   tolerance: 0
 - id: s2_map_cells
   section: 2
-  text: cells in the transform map (9 technique families by 9 tools)
+  text: cells in the transform map (9 technique families by 10 tool columns)
   source: results/tidy/transform_map_evidence.csv
   query: family==family
   stat: count
-  value: 81
-  approved_value: 81
-  approved_git_sha: eeb7d06
+  value: 90
+  approved_value: 90
+  approved_git_sha: f0109c2-dirty
   tolerance: 0
 - id: s2_map_confirmed_source
   section: 2
@@ -1188,9 +1188,9 @@
   source: results/tidy/transform_map_evidence.csv
   query: status=='confirmed_source'
   stat: count
-  value: 22
-  approved_value: 22
-  approved_git_sha: eeb7d06
+  value: 31
+  approved_value: 31
+  approved_git_sha: f0109c2-dirty
   tolerance: 0
 - id: s2_map_confirmed_run
   section: 2
@@ -1998,13 +1998,13 @@
 - id: s2_fig_transform_map_automl
   section: 2
   kind: figure
-  text: 'the transformation map for the AutoML tools (AutoGluon default and tabprep group, LightAutoML, H2O): nine
-    families, cell colour = done, partial, not done'
+  text: 'the transformation map for the AutoML tools (AutoGluon default, tabprep group and extreme Prep config,
+    LightAutoML, H2O): nine families, cell colour = done, partial, not done'
   output: results/figures/article/transform_map_automl.png
   data: results/figures/article/transform_map_automl.csv
-  data_hash: dd03c65347fa2022
-  approved_data_hash: dd03c65347fa2022
-  approved_git_sha: eeb7d06
+  data_hash: 3c75ffd4577a5cb9
+  approved_data_hash: 3c75ffd4577a5cb9
+  approved_git_sha: f0109c2-dirty
 - id: s2_fig_transform_map_generators
   section: 2
   kind: figure

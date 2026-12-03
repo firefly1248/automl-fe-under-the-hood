@@ -23,6 +23,7 @@ PK = {
     "agf": ("autogluon.features==1.6.3", SP("autogluon")),
     "agc": ("autogluon.common==1.6.3", SP("autogluon")),
     "agt": ("autogluon.tabular==1.6.3", SP("autogluon")),
+    "agcore": ("autogluon.core==1.6.3", SP("autogluon")),
     "lama": ("lightautoml==0.4.2", SP("lama")),
     "openfe": ("openfe==0.0.12", SP("openfe")),
     "autofeat": ("autofeat==2.1.3", SP("autofeat")),
@@ -32,7 +33,7 @@ PK = {
     "afe": ("afe==0.1.0", ROOT),
 }
 FAMILIES = ["types", "categorical_encoding", "interactions", "arithmetic", "unary", "groupby", "dates", "text", "selection"]
-TOOLS = ["ag_default", "ag_tabprep", "lama", "h2o", "openfe", "autofeat", "mljar_golden", "manual_baseline", "skrub_tv"]
+TOOLS = ["ag_default", "ag_tabprep", "ag_extreme", "lama", "h2o", "openfe", "autofeat", "mljar_golden", "manual_baseline", "skrub_tv"]
 T = "results/tidy/"
 
 _cache = {}
@@ -132,6 +133,78 @@ cell("ag_tabprep", "text", "partial", "as ag_default, no arith.",
 cell("ag_tabprep", "selection", "partial", "random pick, dedupe",
      "no importance-based selection: Arithmetic picks at random under max_new_feats, the wrapper sets remove_unused_features='false_recursive' and post_drop_duplicates=True. How many columns the wrapper removes was not measured",
      TP + [("agf", AGP + "arithmetic/preprocessor.py", 'selection_method: Literal["spearman", "random"] = "random",')], [], "confirmed_source")
+
+# ---------------------------------------------------------------- ag_extreme
+# The plain GBM config with name_prefix Prep in the commercial_2026_08_05 (extreme_quality) and noncommercial_2026_08_05
+# (noncommercial) portfolios. Its chain comes from ag.model_specific_feature_generator_kwargs, a second route to the TabPrep
+# generators besides GBM_PREP and ag.prep_params (s2_fg_kwargs_configs). Every cell rests on source only, nothing here was run.
+XCFG = "autogluon/tabular/configs/zeroshot/zeroshot_portfolio_commercial_2026_08_05.py"
+XNC = "autogluon/tabular/configs/zeroshot/zeroshot_portfolio_noncommercial_2026_08_05.py"
+PRE = "autogluon/tabular/configs/presets_configs.py"
+CB = "autogluon/core/callbacks/_early_stopping_count_callback.py"
+AM = "autogluon/core/models/abstract/abstract_model.py"
+XR = []  # source only: the inventory table exp01_portfolio.csv is a config dump, cited in the types note
+XP = [("agcore", AM, "def _preprocess_model_specific"), ("agcore", AM, "post_drop_duplicates=True,", 2),
+      ("agcore", AM, "passthrough_types=passthrough_types,"), ("agt", XCFG, '"passthrough_types": {"invalid_raw_types": ["category", "object"]},'),
+      ("agf", AGP + "groupby.py", "S_DATETIME_AS_INT,", 2), ("agf", AGP + "rsfc.py", "S_DATETIME_AS_INT,", 2),
+      ("agf", AGP + "arithmetic/preprocessor.py", "S_DATETIME_AS_INT,", 2),
+      ("agt", PRE, "[[400, 1], [401, 2], [2000, 2], None]"), ("agt", PRE, "[[400, 1], [401, 3], [2000, 3], None]"),
+      ("agt", XCFG, '"name_prefix": "Prep", "priority": -4'), ("agt", XNC, '"name_prefix": "Prep", "priority": -6'),
+      ("agcore", CB, "self.models_fit += len(model_names)"), ("agcore", CB, "self.models_fit >= self.patience"),
+      ("agt", "autogluon/tabular/trainer/model_presets/presets.py", "sorted(model_cfg_priority_dict.keys(), reverse=True)"),
+      ("agt", "autogluon/tabular/models/nori/nori_model.py", '_supported_problem_types = ["regression"]'),
+      ("agt", "autogluon/tabular/predictor/predictor.py", "Requires `pip install autogluon.tabular[tabarena]` to install Nori, TabICL, and TabDPT."),
+      ("agcore", AM, 'remove_unused_features="false_recursive",', 2), ("agcore", AM, "passthrough=True,"),
+      ("agt", "autogluon/tabular/trainer/abstract_trainer.py", "self._callbacks_after_fit(model_names=model_names_trained"),
+      ("agt", "autogluon/tabular/trainer/model_presets/presets.py", "is_valid = is_model_cfg_valid(model_cfg, level=level, problem_type=problem_type)"),
+      ("agt", "autogluon_tabular-1.6.3.dist-info/METADATA", 'tabpfn<8.3,>=8.0; extra == "tabarena"')]
+cell("ag_extreme", "types", "partial", "AG default first",
+     "the chain is the model-specific preprocessor of the plain GBM Prep config, fitted for each model fit on the output of the general AutoMLPipelineFeatureGenerator, so retyping is as in ag_default. It is wrapped in a BulkFeatureGenerator with passthrough=True, passthrough_types invalid_raw_types category and object (raw categoricals do not pass through), remove_unused_features='false_recursive' and post_drop_duplicates=True. GroupBy, RandomSubsetFeatureCompression and Arithmetic skip datetime-as-int, text, n-gram and text-special columns. The preset's EarlyStoppingCountCallback caps the number of models fitted at 1 on up to 400 training rows and at 2 (noncommercial 3) on up to 2000, and a model that fails is not counted. By priority this config comes after the foundation models (NORI for regression only, TabICL, TabDPT-Turbo, and TabPFN in noncommercial): 4th for regression and 3rd for classification (noncommercial 5th and 4th). So on such data it is fitted only if enough of the models before it fail or are skipped to leave a slot under the cap (all of them on up to 400 rows, above that one for classification and two for regression), as they do when their packages are missing: AutoGluon installs them with the tabarena extra, which autogluon.tabular[all] does not include. Read from source, not run",
+     XP, XR, "confirmed_source", "one plain GBM Prep config each in commercial_2026_08_05 (extreme_quality) and noncommercial_2026_08_05 (noncommercial), the two chains are identical (exp01_portfolio.csv, a config dump, not a run)")
+cell("ag_extreme", "categorical_encoding", "yes", "OOF target enc., alpha 10",
+     "OOFTargetEncodingFeatureGenerator with default arguments encodes every category column and every CategoricalInteraction output (passthrough=True), in the same nesting as the _r13 group: n_splits=5, alpha=10, keep_original=False. RandomSubsetFeatureCompressionGenerator target-encodes its own keys out of fold with alpha=0. Raw categoricals do not pass through. Read from source, not run",
+     [("agt", XCFG, '"OOFTargetEncodingFeatureGenerator", {}'), ("agf", AGP + "oof_target_encoder.py", "n_splits: int = 5,"),
+      ("agf", AGP + "oof_target_encoder.py", "alpha: float = 10.0,"), ("agf", AGP + "oof_target_encoder.py", "keep_original: bool = False,"),
+      ("agf", AGP + "rsfc.py", "alpha=0,")],
+     XR, "confirmed_source")
+cell("ag_extreme", "interactions", "yes", "cat pairs, depth 3, TE, random subset keys",
+     "CategoricalInteractionFeatureGenerator with max_order=3 (default), max_new_feats=500 and passthrough=True joins category columns, and its output is target-encoded. RandomSubsetFeatureCompressionGenerator (n_subsets=50, max_base_feats_to_consider=150, numeric columns rounded to 2 decimals) hashes the values of up to 150 of its input columns (dates and text excluded) and of up to 49 random subsets of them into one key per subset and target-encodes the keys. Read from source, not run",
+     [("agt", XCFG, '"max_new_feats": 500, "passthrough": True'), ("agf", AGP + "cat_int.py", "max_order: int = 3,"),
+      ("agf", AGP + "rsfc.py", "n_subsets: int = 50,"), ("agf", AGP + "rsfc.py", "max_base_feats_to_consider: Optional[int] = 150,"),
+      ("agf", AGP + "rsfc.py", "round_numerical: Optional[int] = 2,"), ("agf", AGP + "rsfc.py", "def _make_key"),
+      ("agf", AGP + "rsfc.py", "always include full set"), ("agf", AGP + "rsfc.py", "n_random = max(self.n_subsets - 1, 0)")],
+     XR, "confirmed_source")
+cell("ag_extreme", "arithmetic", "yes", "+ - * / random pick",
+     "ArithmeticFeatureGenerator with max_new_feats=2000 and random_state=42, other arguments default, so the same operators as the _r13 group: + - * / up to order max_order=3 over numeric columns with at least min_cardinality=3 values, max_base_feats=150, selection_method='random' with no correlation or model filter. Read from source, not run",
+     [("agt", XCFG, '"ArithmeticFeatureGenerator", {"max_new_feats": 2000'),
+      ("agf", AGP + "arithmetic/preprocessor.py", 'selection_method: Literal["spearman", "random"] = "random",'),
+      ("agf", AGP + "arithmetic/preprocessor.py", "max_order: int = 3,"), ("agf", AGP + "arithmetic/preprocessor.py", "min_cardinality: int = 3,"),
+      ("agf", AGP + "arithmetic/combinations.py", 'interaction_types=["/", "*", "-", "+"],')],
+     XR, "confirmed_source")
+cell("ag_extreme", "unary", "no", "not done",
+     "not done: the chain has GroupBy, RandomSubsetFeatureCompression, Arithmetic, CategoricalInteraction, OOF target encoding and a Spearman selector only. Binned, CatAsNum and Frequency generators exist in the package but are not in the chain. Read from source, not run",
+     [("agt", XCFG, '"GroupByFeatureGenerator", {"max_features": 100}'), ("agt", XCFG, '"SpearmanFeatureSelector", {"max_features": 2000}')],
+     XR, "confirmed_source")
+cell("ag_extreme", "groupby", "yes", "rank, ratio to mean by cat",
+     "GroupByFeatureGenerator with max_features=100, other arguments default: for each pair of a category or object column and a numeric column with at least 10 distinct values it adds the ratio of the value to its group mean and its percentile rank within the group (aggregations mean and pct_rank, relative_ops ratio, and the group mean itself is dropped because drop_basic_groupby_when_relative=True). Pairs are taken until the max_features budget is used up, and pct_rank is not counted in that budget. A difference from the group mean is an option (relative_ops diff) that is not set. Read from source, not run",
+     [("agt", XCFG, '"GroupByFeatureGenerator", {"max_features": 100}'), ("agf", AGP + "groupby.py", 'relative_ops=("ratio",),'),
+      ("agf", AGP + "groupby.py", "drop_basic_groupby_when_relative=True,"), ("agf", AGP + "groupby.py", "min_num_cardinality_thresh=10,"),
+      ("agf", AGP + "groupby.py", "def _features_per_pair"), ("agf", AGP + "groupby.py", '"pct_rank",')],
+     XR, "confirmed_source", "the GBM_PREP configs behind ag_tabprep never turn group-by on, this chain does")
+cell("ag_extreme", "dates", "partial", "as AG default",
+     "date parts come from the AutoML pipeline exactly as in ag_default, the chain adds nothing for dates: datetime-as-int is an invalid special type for GroupBy, RandomSubsetFeatureCompression and Arithmetic. Read from source, not run",
+     [("agf", AGP + "groupby.py", "S_DATETIME_AS_INT,", 2), ("agf", AGP + "rsfc.py", "S_DATETIME_AS_INT,", 2),
+      ("agf", AGP + "arithmetic/preprocessor.py", "S_DATETIME_AS_INT,", 2)], XR, "confirmed_source")
+cell("ag_extreme", "text", "partial", "as AG default",
+     "text columns come from the AutoML pipeline exactly as in ag_default (special stats and n-grams), the chain adds nothing for text: text, n-gram and text-special columns are invalid special types for GroupBy, RandomSubsetFeatureCompression and Arithmetic. Read from source, not run",
+     [("agf", AGP + "groupby.py", "S_TEXT_NGRAM,", 2), ("agf", AGP + "rsfc.py", "S_TEXT_NGRAM,", 2),
+      ("agf", AGP + "arithmetic/preprocessor.py", "S_TEXT_NGRAM,", 2)], XR, "confirmed_source")
+cell("ag_extreme", "selection", "partial", "Spearman, new cols only",
+     "SpearmanFeatureSelector(max_features=2000) keeps at most 2000 of the generated columns (GroupBy, RandomSubsetFeatureCompression, Arithmetic and target-encoded outputs), those with the largest absolute Spearman correlation with the target, after dropping constant columns and with no threshold. The original non-categorical columns are added back by the wrapper's passthrough after it and are not filtered. It is a univariate filter, not model-based, and the source marks multiclass targets as a TODO. Arithmetic also picks its columns at random under max_new_feats, and the wrapper sets post_drop_duplicates=True. Read from source, not run",
+     [("agt", XCFG, '"SpearmanFeatureSelector", {"max_features": 2000}'), ("agf", AGP + "selection.py", "max_features: int = 2000,"),
+      ("agf", AGP + "selection.py", "X = X.loc[:, X.nunique(dropna=True) > 1]"), ("agf", AGP + "selection.py", 'corrwith(y, method="spearman")'),
+      ("agf", AGP + "abstract.py", "X_out = self._transform_passthrough(X=X, X_out=X_out)"), ("agcore", AM, "passthrough=True,"), ("agf", AGP + "selection.py", "# TODO: Properly handle multiclass targets"),
+      ("agcore", AM, "post_drop_duplicates=True,", 2)], XR, "confirmed_source")
 
 # ---------------------------------------------------------------- lama
 LP = "lightautoml/"
@@ -392,6 +465,7 @@ cell("skrub_tv", "selection", "partial", "drops all-null only",
 SHORT = {
  "ag_default": ["retype, drop junk", "category dtype only", "not done", "not done", "not done", "not done", "int stamp + 4 parts", "special stats + n-grams", "drops const, dups, IDs"],
  "ag_tabprep": ["AG default first", "OOF target enc., alpha 10", "cat pairs, depth 3, TE", "+ - * / random pick", "not done", "exists, unused", "as AG default", "as AG default", "random pick, dedupe"],
+ "ag_extreme": ["AG default first", "OOF target enc., alpha 10", "cat pairs, depth 3, TE, random subset keys", "+ - * / random pick", "not done", "rank, ratio to mean by cat", "as AG default", "as AG default", "Spearman, new cols only"],
  "lama": ["Reader guesses roles", "OOF TE, ordinal, freq", "top-4 cats, depth 3, TE", "not done", "linear: bins, scale", "off by default", "year, month, weekday", "none, needs extras", "GBM gain > 0"],
  "h2o": ["real, enum, time, string", "Enum trees, TE opt-in", "not done", "not done", "not done", "not done", "one time column", "unique strings dropped", "not done"],
  "openfe": ["numeric or category", "freq, pair codes", "cat pairs: Combine", "+ - * / min max", "abs log sqrt sigmoid", "mean std rank by cat", "not done", "not done", "halving, GBM gain"],

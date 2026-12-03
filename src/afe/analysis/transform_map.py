@@ -1,7 +1,7 @@
 """Pictures of the transformation map (article figures): `python -m afe.analysis.transform_map` in the core env.
 
 Reads results/tidy/transform_map.csv (the `<tool>_short` columns) and transform_map_evidence.csv (does_it) and writes
-two PNGs in results/figures/article: `transform_map_automl.png` (ag_default, ag_tabprep, lama, h2o) and
+two PNGs in results/figures/article: `transform_map_automl.png` (ag_default, ag_tabprep, ag_extreme, lama, h2o) and
 `transform_map_generators.png` (openfe, autofeat, mljar_golden, manual_baseline, skrub_tv), each with a CSV of the rendered
 cells. Only the cell colour carries a status (done, partial, not done); how a cell was confirmed (run output or
 source code) and the references are in transform_map_evidence.csv, not in the picture. Size rule: the PNG is 1800 px
@@ -26,10 +26,12 @@ FONT = MIN_PT * WIDTH / COLUMN_PX
 PAD, LINE = 10, 1.22 * FONT
 FAMILY_W = 300
 GROUPS = {
-    "transform_map_automl": (["ag_default", "ag_tabprep", "lama", "h2o"],
+    "transform_map_automl": (["ag_default", "ag_tabprep", "ag_extreme", "lama", "h2o"],
                              ["green: done   amber: partial   grey: not done",
                               "h2o: default and target encoding in one column",
-                              f"lama: some cells come from the {label('lama_adv')} arm"]),
+                              f"lama: some cells come from the {label('lama_adv')} arm",
+                              "AutoGluon extreme: GBM Prep config of extreme_quality and noncommercial, from source",
+                              "AutoGluon extreme: not run, on up to 2000 rows fitted only if models before it fail"]),
     "transform_map_generators": (["openfe", "autofeat", "mljar_golden", "manual_baseline", "skrub_tv"],
                                  ["green: done   amber: partial   grey: not done"]),
 }

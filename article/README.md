@@ -23,10 +23,16 @@ every cell (text, short label, status, evidence), resolves the cited source line
 (`make env` first) and writes `results/tidy/transform_map.csv` and `transform_map_evidence.csv`; a correction goes into that
 script. Evidence is exp01, exp03 and exp05 outputs, the probe tables `exp03_dates_text.csv` and `exp06_h2o_probe.csv`
 (run by hand, no make target) and source lines. `afe.analysis.transform_map` then draws two PNGs, `transform_map_automl`
-(ag_default, ag_tabprep, lama, h2o) and `transform_map_generators` (openfe, autofeat, mljar_golden, skrub_tv, manual_baseline),
+(ag_default, ag_tabprep, ag_extreme, lama, h2o) and `transform_map_generators` (openfe, autofeat, mljar_golden, skrub_tv, manual_baseline),
 each with a CSV of the rendered cells. Only the cell colour carries a status (green done, amber partial, grey not
 done); whether a cell rests on a run output or on source code is the `status` column of the evidence table (two values,
-plus not confirmed), which the `s2_map_*` claims count; unverified parts of a cell are in its `note` column. The `h2o`
+plus not confirmed), which the `s2_map_*` claims count; unverified parts of a cell are in its `note` column. The `ag_extreme`
+column is the plain `GBM` Prep config of `extreme_quality` and `noncommercial` (second route, `s2_fg_kwargs_configs`); all nine of its cells
+are `confirmed_source`, nothing in it was run (`exp01_portfolio.csv`, cited in its note, is a config dump). It is one config of
+the preset's portfolio: the preset caps the number of models fitted on up to 2000 training rows, failed models are not
+counted, and this config comes after the foundation models by priority (3rd or 4th, `noncommercial` one later). So on such
+data it is fitted only if enough of them fail or are skipped, as they do when their packages are missing (the `tabarena`
+extra installs them, `[all]` does not). The `h2o`
 column covers the default run and the run with target encoding together, and some `lama` cells come from the `lama_adv`
 arm of exp05.
 

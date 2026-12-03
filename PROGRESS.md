@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-03: map column for the plain `GBM` Prep config
+
+- `transform_map_automl.png` gains a third AutoGluon column, `ag_extreme`: the plain `GBM` Prep config of
+  `extreme_quality` and `noncommercial`, nine cells read from AutoGluon 1.6.3 source, not run. It notes that on up to
+  2000 training rows the preset's model cap lets it fit only if enough foundation models before it fail, as they do
+  when the `tabarena` extra is missing. Re-approved by unanimous three-model check (reviews 19 to 21):
+  `s2_map_cells` 81 -> 90 (text "10 tool columns"), `s2_map_confirmed_source` 22 -> 31, `s2_fig_transform_map_automl`
+  (new data hash, text names the column).
+
 ## 2026-12-03: second route to the TabPrep generators
 
 - `inventory.py` now records `ag.model_specific_feature_generator_kwargs` (`exp01_presets.csv`: `has_fg_kwargs`;

@@ -18,7 +18,7 @@ ARMS = ["base", "ag_default", "ag_tabprep", "ag_tabprep_keepcat", "lama_adv", "o
 COLOR = dict(zip(ARMS, plt.get_cmap("tab10").colors))
 # What the article images call an arm: the only mapping, used by every picture in results/figures/article (CSVs, claims and
 # tidy tables keep the arm names).
-ARM_LABEL = {"ag_default": "AutoGluon default", "ag_tabprep": "AutoGluon TabPrep",
+ARM_LABEL = {"ag_default": "AutoGluon default", "ag_tabprep": "AutoGluon TabPrep", "ag_extreme": "AutoGluon extreme",
              "ag_tabprep_keepcat": "AutoGluon TabPrep (raw categoricals kept)", "lama_adv": "LightAutoML pipeline",
              "openfe": "OpenFE", "autofeat": "autofeat", "mljar_golden": "MLJAR golden features",
              "skrub_tv": "skrub TableVectorizer", "manual_baseline": "manual baseline", "base_numcast": "numbers where possible",
