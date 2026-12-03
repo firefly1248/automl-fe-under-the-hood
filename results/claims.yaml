@@ -11752,7 +11752,7 @@
   tolerance: 0
   value: 7
   approved_value: 7
-  approved_git_sha: f1fd668-dirty
+  approved_git_sha: 05f02f0
 - id: s2_portfolio_cpu_n_configs
   section: 2
   text: number of model configs in the zeroshot_2025_12_18_cpu portfolio (best_quality_v150, high_quality_v150)
@@ -11762,7 +11762,7 @@
   tolerance: 0
   value: 50
   approved_value: 50
-  approved_git_sha: f1fd668-dirty
+  approved_git_sha: 05f02f0
 - id: s2_r13_priority_cpu
   section: 2
   text: ag_args priority of GBM_PREP _r13 in the zeroshot_2025_12_18_cpu portfolio (AutoGluon fits higher priority
@@ -11773,7 +11773,7 @@
   tolerance: 0
   value: -2.0
   approved_value: -2.0
-  approved_git_sha: f1fd668-dirty
+  approved_git_sha: 05f02f0
 - id: s2_portfolio_cpu_above_r13
   section: 2
   text: number of configs in the zeroshot_2025_12_18_cpu portfolio with a higher priority than GBM_PREP _r13 (-2),
@@ -11784,7 +11784,7 @@
   tolerance: 0
   value: 1
   approved_value: 1
-  approved_git_sha: f1fd668-dirty
+  approved_git_sha: 05f02f0
 - id: s2_gbm_prep_above_r13_gpu
   section: 2
   text: number of GBM_PREP configs in the zeroshot_2025_12_18_gpu portfolio (extreme_quality_v150) with a higher
@@ -11795,7 +11795,7 @@
   tolerance: 0
   value: 0
   approved_value: 0
-  approved_git_sha: f1fd668-dirty
+  approved_git_sha: 05f02f0
 - id: s2_gbm_prep_above_r13_cpu
   section: 2
   text: 'number of GBM_PREP configs in the zeroshot_2025_12_18_cpu portfolio with a higher priority than _r13 (-2):
@@ -11806,7 +11806,7 @@
   tolerance: 0
   value: 0
   approved_value: 0
-  approved_git_sha: f1fd668-dirty
+  approved_git_sha: 05f02f0
 - id: s2_r13_priority_gpu
   section: 2
   text: ag_args priority of GBM_PREP _r13 in the zeroshot_2025_12_18_gpu portfolio (extreme_quality_v150)
@@ -11816,4 +11816,4 @@
   tolerance: 0
   value: -14.0
   approved_value: -14.0
-  approved_git_sha: f1fd668-dirty
+  approved_git_sha: 05f02f0
