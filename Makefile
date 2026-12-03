@@ -1,7 +1,7 @@
 ENVS := core autogluon lama openfe autofeat mljar skrub
 RUN = uv run --frozen --project envs/$(1)
 
-.PHONY: exp09 exp08 exp02-noise exp06-noise exp06 exp07 aggregate figures article claims commit-results env env-check data planted splits test pack unpack exp01 exp02 exp03 exp03-step3 exp04-smoke exp04-pilot exp04-timing exp05 exp04-full-r0 exp04-full-r1
+.PHONY: exp10 exp10-probe exp09 exp08 exp02-noise exp06-noise exp06 exp07 aggregate figures article claims commit-results env env-check data planted splits test pack unpack exp01 exp02 exp03 exp03-step3 exp04-smoke exp04-pilot exp04-timing exp05 exp04-full-r0 exp04-full-r1
 
 env:
 	for e in $(ENVS); do uv sync --frozen --project envs/$$e || exit 1; done
@@ -83,6 +83,11 @@ aggregate:
 	$(call RUN,core) python -m afe.analysis.cat_subgroup
 	$(call RUN,core) python -m afe.analysis.exp09
 	$(call RUN,core) python experiments/exp09_numcast/diagnose.py
+	$(call RUN,core) python -m afe.analysis.caps
+	$(call RUN,core) python -m afe.analysis.exp10
+	$(call RUN,core) python -m afe.analysis.exp04_extra
+	$(call RUN,core) python -m afe.analysis.nb
+	$(call RUN,core) python -m afe.analysis.nb_sim
 
 figures:
 	$(call RUN,core) python -m afe.analysis.figures
@@ -121,3 +126,14 @@ exp08:
 # categoricals as integer codes (both on 5 datasets); both repeats and models
 exp09:
 	$(call RUN,core) python -m afe.run.cli experiments/exp09_numcast/config.yaml run $(ARGS)
+
+# round cap (external review, 2026-12-02): exp04 and exp09 fits refit on fps_benchmark and auction_verification with raised round
+# limits (CatBoost 30,000, LightGBM 50,000), from the cached generator outputs; stages in experiments/exp10_round_cap/config.yaml
+exp10:
+	$(call RUN,core) python experiments/exp10_round_cap/run.py rerun $(ARGS)
+	$(call RUN,core) python experiments/exp10_round_cap/run.py lr $(ARGS)
+	$(call RUN,core) python experiments/exp10_round_cap/run.py lr2 $(ARGS)
+
+# by hand: which part of the TabPrep output hurts LightGBM on fps_benchmark and auction_verification
+exp10-probe:
+	$(call RUN,core) python experiments/exp10_round_cap/probe_tabprep.py $(ARGS)

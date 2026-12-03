@@ -6,6 +6,9 @@
   AutoGluon `best_quality`, and H2O with target encoding against H2O without;
 - tidy/exp06_lama_diag.csv: pol and socmob, mean RMSE over the 5 folds per LAMA variant next to AutoGluon, H2O, the
   exp02 `A_def` (same folds and outer training rows, less its early-stopping holdout) and the exp04 base LightGBM and CatBoost (same folds, 68% of rows);
+- tidy/exp06_lama_diag_rel.csv: per dataset and LAMA variant the relative reduction of the mean RMSE over `lama` computed on the
+  means of that table, (lama - variant) / lama; exp06_contrasts.csv holds the mean over folds of the per-fold reductions instead
+  (external review, 2026-12-02: socmob `lama_num` is 12.7% on the means, 12.0% as the fold mean);
 - tidy/exp06_arm_means.csv and exp06_arm_wall.csv: per dataset and arm the mean and sd of the metric over folds, wall
   seconds and columns used by LAMA; per arm the wall seconds over all units;
 - figures/exp06/contrasts.{svg,png,csv} (the three tool contrasts; the LAMA diagnostic contrasts are in the CSVs).
@@ -54,6 +57,14 @@ def lama_diag(df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([out, a, base]).reset_index().sort_values(["dataset", "rmse"])
 
 
+def lama_diag_rel(diag: pd.DataFrame) -> pd.DataFrame:
+    m = diag.pivot_table(index="dataset", columns="arm", values="rmse")
+    rows = [{"dataset": d, "arm": a, "rmse": m.loc[d, a], "rmse_lama": m.loc[d, "lama"],
+             "rel_of_means": (m.loc[d, "lama"] - m.loc[d, a]) / m.loc[d, "lama"]}
+            for d in m.index for a in ("lama_num", "lama_full", "lama_num_full")]
+    return pd.DataFrame(rows)
+
+
 def arm_means(df: pd.DataFrame) -> pd.DataFrame:
     """Per dataset and arm: mean and sd over folds of the eval metric and mean wall seconds."""
     ok = df[df.status == "ok"].copy()
@@ -73,7 +84,9 @@ def main() -> None:
     per.to_csv(RESULTS / "tidy" / "exp06_contrasts.csv", index=False)
     summ = summ[~summ.contrast.isin(DIAG)]  # diagnostics ran on 2 datasets: no medians
     summ.to_csv(RESULTS / "tidy" / "exp06_contrasts_summary.csv", index=False)
-    lama_diag(df).round(4).to_csv(RESULTS / "tidy" / "exp06_lama_diag.csv", index=False)
+    diag = lama_diag(df).round(4)
+    diag.to_csv(RESULTS / "tidy" / "exp06_lama_diag.csv", index=False)
+    lama_diag_rel(lama_diag(df)).round(6).to_csv(RESULTS / "tidy" / "exp06_lama_diag_rel.csv", index=False)
     arm_means(df).to_csv(RESULTS / "tidy" / "exp06_arm_means.csv", index=False)
     exp02.arm_wall(df).to_csv(RESULTS / "tidy" / "exp06_arm_wall.csv", index=False)
     if len(per):

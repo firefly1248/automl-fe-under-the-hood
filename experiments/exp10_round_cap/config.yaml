@@ -1,0 +1,30 @@
+# exp10: round cap (external review of 2026-12-02). Downstream only: the generator outputs are the cached exp04 and exp09
+# ones, so nothing is generated here. Every fit is the exp04 fit unit (same base view, cache, seed and early stopping on
+# the inner rows) with the model parameters of the stage.
+name: exp10_round_cap
+sources:   # experiment config -> arms whose cached generator output is refit
+  experiments/exp04_open_benchmark/config.yaml: [base, ag_default, ag_tabprep, ag_tabprep_keepcat, lama_adv, openfe, autofeat,
+                                                 mljar_golden, manual_baseline, skrub_tv]
+  experiments/exp09_numcast/config.yaml: [base_numcast, base_codes]
+repeats: [0, 1]            # all 10 outer folds
+# exp04's models with the round caps raised; learning rate and early stopping unchanged
+models:
+  lgbm: {n_estimators: 50000, learning_rate: 0.05, early_stopping: 200}
+  catboost: {iterations: 30000, learning_rate: 0.1, early_stopping: 200}
+# the exp09 one-hot probe (probe_onehot.py) as a unit: `base` with CatBoost one_hot_max_size=255
+probe: {arm: base, model: catboost, params: {one_hot_max_size: 255}}
+stages:
+  # exp09 on fps_benchmark and auction_verification: base, base_numcast, base_codes, the one-hot probe, and every exp04 arm
+  rerun: {datasets: [fps_benchmark, auction_verification], probe: true}
+  # fps_benchmark fits still reach the raised caps in the rerun pilot (CatBoost base_codes, probe, skrub_tv; LightGBM
+  # skrub_tv, base_codes): the same caps with the learning rate doubled, every arm and the probe
+  lr: {datasets: [fps_benchmark], probe: true,
+       models: {lgbm: {n_estimators: 50000, learning_rate: 0.1, early_stopping: 200},
+                catboost: {iterations: 30000, learning_rate: 0.2, early_stopping: 200}}}
+  # at the doubled rate base is never capped, but base_codes, the probe and skrub_tv still are on some splits: those arms
+  # and base (the reference) once more with the rate raised again
+  lr2: {datasets: [fps_benchmark], probe: true, arms: [base, base_codes, skrub_tv],
+        models: {lgbm: {n_estimators: 50000, learning_rate: 0.3, early_stopping: 200},
+                 catboost: {iterations: 30000, learning_rate: 0.5, early_stopping: 200}}}
+# fit_timeout_s: a fit at ten times the rounds may take ten times as long; mem_gb: the largest exp04 fit peaked at 3.8 GB
+limits: {fit_timeout_s: 21600, mem_gb: 5, min_free_gb: 2}

@@ -1,0 +1,37 @@
+dataset,B-A_def,B_def-A_def,D-A_def,A_bag-A_def,D0-A_bag,D-D0,E-D0,B-B2
+bank-marketing (bin),-2.3%,-2.8%,+3.0%,+1.2%,+1.9%,0.0%,-0.4%,-2.0%
+"bank-marketing (bin, AUC)",-0.37 pp,-0.44 pp,+0.43 pp,+0.17 pp,+0.26 pp,0.00 pp,-0.04 pp,-0.42 pp
+credit-g (bin),+7.3%,+2.3%,+7.1%,+2.3%,+4.9%,0.0%,-0.5%,+1.4%
+"credit-g (bin, AUC)",+4.13 pp,+2.22 pp,+4.34 pp,+1.40 pp,+2.94 pp,0.00 pp,-0.07 pp,+0.13 pp
+kr-vs-kp (bin),-68.1%,-5.5%,+31.5%,+24.7%,+9.1%,+0.2%,-25.1%,-54.7%
+"kr-vs-kp (bin, AUC)",-0.02 pp,0.00 pp,+0.01 pp,+0.01 pp,0.00 pp,0.00 pp,-0.01 pp,-0.03 pp
+sick (bin),-26.3%,-9.9%,+33.0%,+13.8%,+22.4%,0.0%,-7.5%,-8.4%
+"sick (bin, AUC)",-0.07 pp,+0.08 pp,+0.21 pp,+0.12 pp,+0.09 pp,0.00 pp,-0.03 pp,-0.02 pp
+cmc (mul),+1.5%,-2.4%,+1.5%,+1.3%,+1.7%,-1.6%,0.0%,+2.1%
+mfeat-fourier (mul),+10.1%,-3.1%,+27.4%,+8.7%,+16.0%,+5.3%,+5.9%,+3.1%
+okcupid-stem (mul),+1.7%,+1.1%,+2.4%,+0.5%,+1.9%,0.0%,+0.1%,+0.9%
+pendigits (mul),+32.4%,+18.2%,+55.5%,+13.6%,+43.9%,+10.3%,-24.9%,+21.6%
+Moneyball (reg),+6.5%,+3.8%,+12.7%,+3.8%,+9.4%,-0.1%,-0.5%,+3.2%
+elevators (reg),-31.6%,+2.9%,+15.7%,+2.2%,+12.3%,+1.6%,-1.8%,+6.7%
+pol (reg),+4.6%,-9.3%,+39.4%,+2.3%,+24.7%,+17.5%,+1.3%,+20.8%
+socmob (reg),-24.8%,-29.5%,+34.0%,+11.7%,+18.2%,+3.4%,-2.1%,+12.2%
+binary: better (sign),1 of 4,1 of 4,4 of 4,4 of 4,4 of 4,1 of 4,0 of 4,1 of 4
+binary: NB better,1 of 4,0 of 4,3 of 4,1 of 4,3 of 4,0 of 4,0 of 4,0 of 4
+binary: NB worse,1 of 4,1 of 4,0 of 4,0 of 4,0 of 4,0 of 4,0 of 4,2 of 4
+binary: bootstrap better,1 of 4,0 of 4,3 of 4,4 of 4,3 of 4,0 of 4,0 of 4,0 of 4
+binary: bootstrap worse,3 of 4,1 of 4,0 of 4,0 of 4,0 of 4,0 of 4,4 of 4,2 of 4
+binary AUC: better (sign),1 of 4,2 of 4,4 of 4,4 of 4,4 of 4,0 of 4,0 of 4,1 of 4
+binary AUC: NB better,1 of 4,0 of 4,2 of 4,2 of 4,1 of 4,0 of 4,0 of 4,0 of 4
+binary AUC: NB worse,1 of 4,1 of 4,0 of 4,0 of 4,0 of 4,0 of 4,0 of 4,1 of 4
+binary AUC: bootstrap better,1 of 4,1 of 4,3 of 4,3 of 4,3 of 4,0 of 4,0 of 4,0 of 4
+binary AUC: bootstrap worse,1 of 4,1 of 4,0 of 4,0 of 4,0 of 4,0 of 4,2 of 4,2 of 4
+multiclass: better (sign),4 of 4,2 of 4,4 of 4,4 of 4,4 of 4,2 of 4,2 of 4,4 of 4
+multiclass: NB better,2 of 4,1 of 4,3 of 4,2 of 4,3 of 4,1 of 4,1 of 4,2 of 4
+multiclass: NB worse,0 of 4,0 of 4,0 of 4,0 of 4,0 of 4,1 of 4,0 of 4,0 of 4
+multiclass: bootstrap better,4 of 4,2 of 4,4 of 4,4 of 4,4 of 4,2 of 4,1 of 4,4 of 4
+multiclass: bootstrap worse,0 of 4,1 of 4,0 of 4,0 of 4,0 of 4,1 of 4,1 of 4,0 of 4
+regression: better (sign),2 of 4,2 of 4,4 of 4,4 of 4,4 of 4,3 of 4,1 of 4,4 of 4
+regression: NB better,0 of 4,1 of 4,4 of 4,3 of 4,3 of 4,2 of 4,0 of 4,2 of 4
+regression: NB worse,1 of 4,1 of 4,0 of 4,0 of 4,0 of 4,0 of 4,1 of 4,0 of 4
+regression: bootstrap better,2 of 4,2 of 4,4 of 4,4 of 4,3 of 4,2 of 4,0 of 4,4 of 4
+regression: bootstrap worse,1 of 4,2 of 4,0 of 4,0 of 4,0 of 4,0 of 4,2 of 4,0 of 4

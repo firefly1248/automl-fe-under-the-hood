@@ -1,5 +1,24 @@
 # Progress
 
+## 2026-12-03: v1.2 round after the external review
+
+- Added 475 claims (998 in the register), all approved by unanimous three-model check (reviews 12 to 15); the 523 earlier claims
+  are unchanged. Groups: `*_nb_*` (Nadeau-Bengio
+  counts beside the bootstrap ones, plus AUC for binary in exp02 and exp06), `s4_cap_*` and `s4_cap10_*` (round cap, exp10),
+  `s4_nb_sim_*`, `s4_holm72_*`, `s4_range_*`, `s4_tabprep_probe_*`, `s2_b_adef_*`, `s2_abag_adef_*`, `s2_d0_abag_*`,
+  `s6_lama_diag_rel_of_means_*`, `s5_planted_runs_*`.
+- Round cap: exp10 refits fps_benchmark and auction_verification with LightGBM 50,000 and CatBoost 30,000 rounds, then fps at
+  doubled and at 0.3 / 0.5 learning rates (`experiments/exp10_round_cap/README.md`). No auction effect changes sign (LightGBM TabPrep
+  moves most, -204% to -221%, because `base` improves); on fps LightGBM `skrub_tv` goes from -20.6% to +9.4% (p 0.12, still
+  capped) and `base_codes` from -60% to -25%; TabPrep with LightGBM stays 2.6 to 5.3 times worse. The sensitivity rerun of the other capped
+  datasets (about 59 fit-hours or more) was not run.
+- "Clearly" now means the Nadeau-Bengio corrected t-test (`article/README.md`); with 5 folds the bootstrap had a 16 to 33% false-
+  positive rate in simulation. exp07 uses J = 10 (its 10 splits), not 5.
+- New exp02 arm `A_bag` (default LightGBM bagged as in best_quality, no stacking), 60 units ok; README notes on binary stacking and
+  the dataset selection rule.
+- Facts: LAMA 0.4.2 roles after `fit_predict` (exp03), H2O reproducibility quote (exp06), socmob 12.7% on the means against the
+  12.0% fold mean (exp06), planted runs per pattern (exp05).
+
 ## 2026-11-20: v1.1 round, seven gaps of the article frame closed
 
 - Added 25 claims, 523 in the register, all approved by unanimous three-model check (reviews 8 to 11): `s4_holm_cells`, `_positive_cells`

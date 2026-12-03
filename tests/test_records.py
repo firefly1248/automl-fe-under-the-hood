@@ -17,7 +17,7 @@ from afe.run.unit import code_hash
 arm_code = cache(cli.arm_code)
 
 
-RUNNERS = {"exp02_autogluon_ablation", "exp06_automl_end_to_end", "exp07_ctr_ablation"}  # standalone runners with their own CODE
+RUNNERS = {"exp02_autogluon_ablation", "exp06_automl_end_to_end", "exp07_ctr_ablation", "exp10_round_cap"}  # standalone runners with their own CODE
 
 
 @cache

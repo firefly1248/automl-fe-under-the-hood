@@ -37,7 +37,9 @@ there are 4 here (3 without the kick level).
 ## Check 4 definitions
 
 Unit: one generator unit (planted dataset, repeat 0, fold, arm). `ag_tabprep_keepcat` reuses the
-`ag_tabprep` generator, so it has the same created columns.
+`ag_tabprep` generator, so it has the same created columns. Runs per pattern: 3 planted frames (seeds) x 5 folds = 15
+runs (generator outputs) per arm, each fit once with LightGBM and once with CatBoost, so a share of one arm and model is out of 15
+(`s5_planted_runs_*`; 270 rows per pattern in `exp05_planted.csv` over 9 arms and 2 models).
 
 **Oracle feature**: the true feature the target was built from, before standardization
 (`afe.data.synthetic.planted`): `a / b` (ratio), `a * b` (product), `x` minus the true mean of its group

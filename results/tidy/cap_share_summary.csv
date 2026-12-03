@@ -1,0 +1,14 @@
+exp,model,n_fits,n_capped,share,n_datasets,n_datasets_over_20pct
+exp02,CatBoost,60,3,0.05,12,1
+exp02,LightGBM,300,39,0.13,12,3
+exp02,LightGBMLarge,60,1,0.016667,12,0
+exp02,LightGBMPrep,240,28,0.116667,12,3
+exp02,LightGBMXT,60,4,0.066667,12,1
+exp02,XGBoost,60,0,0.0,12,0
+exp04,catboost,4591,520,0.113265,49,9
+exp04,lgbm,4738,195,0.041157,50,3
+exp07,catboost,670,26,0.038806,17,1
+exp09,catboost,100,30,0.3,5,2
+exp09,lgbm,100,32,0.32,5,2
+exp10,catboost,410,44,0.107317,2,0
+exp10,lgbm,370,26,0.07027,2,0

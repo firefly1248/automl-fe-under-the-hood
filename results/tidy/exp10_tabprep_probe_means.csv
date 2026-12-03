@@ -1,0 +1,7 @@
+dataset,variant,rmse,best_iteration,n_features
+auction_verification,arith_add,1340.979762,5628.6,56.1
+auction_verification,te_add,1165.264862,5178.1,9.0
+auction_verification,te_replace,1726.242841,887.4,7.0
+fps_benchmark,arith_add,0.834782,38764.8,2040.1
+fps_benchmark,te_add,2.939883,13232.4,71.4
+fps_benchmark,te_replace,0.856187,16826.9,43.0

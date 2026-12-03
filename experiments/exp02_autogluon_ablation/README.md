@@ -1,12 +1,19 @@
 # exp02 AutoGluon ablation
 
 What in AutoGluon's gain comes from new features, from model diversity, from stacking, and from the
-portfolio. 12 datasets (4 per task type, rule in `config.yaml`), repeat 0, 5 outer folds, `time_limit=600`,
+portfolio. 12 datasets (4 per task type, rule below), repeat 0, 5 outer folds, `time_limit=600`,
 log loss or RMSE as the eval metric, one unit at a time on the whole machine. Arms: 7 main ones (`worker.py`
-docstring), 4 single-model diagnostics on all datasets (`worker_single.py`) and 4 hyperparameter-group arms on
-elevators, kr-vs-kp and socmob (`worker_hp.py`, `hp_groups` in `config.yaml`). 720 units, all ok (420 + 240 + 60).
+docstring), `A_bag` (`worker_bag.py`, added 2026-12-02), 4 single-model diagnostics on all datasets (`worker_single.py`) and 4 hyperparameter-group arms on
+elevators, kr-vs-kp and socmob (`worker_hp.py`, `hp_groups` in `config.yaml`). 780 units, all ok (420 + 60 + 240 + 60).
 `make exp02` runs it, `make aggregate` writes the tables and `results/figures/exp02/*`, `make article` the article
 PNGs.
+
+Dataset rule (plan section 8, `config.yaml`): from the 50 primary datasets (`results/datasets.csv`, `primary`), those with at most
+60,000 rows, ordered by OpenML data id; per task type the first two with a categorical column of 10 or more levels (`hicard`) and
+the first two without; multiclass has only one such dataset under 60,000 rows (okcupid-stem), so its other three come from those
+without. That gives kr-vs-kp, credit-g, sick and bank-marketing (binary; credit-g and bank-marketing are the high-cardinality
+pair), mfeat-fourier, cmc, pendigits and okcupid-stem (multiclass), pol, elevators, socmob and Moneyball (regression; socmob and
+Moneyball). Recomputing the rule from `datasets.csv` gives exactly this list.
 
 Contrast = relative improvement of the first arm over the second on the eval metric (positive favours the
 first), mean over folds per dataset with a fold-bootstrap 95% CI. Per task type the result is `N better of M`
@@ -17,9 +24,14 @@ The median over 4 datasets is a secondary column, not a result. Numbers live in
 `role: secondary`). The fold CI covers the variation between folds only. For `C`, `D`, `D0` and `E` (time-limited ensembles) the variation
 between repeated runs of the same unit was measured on pol and credit-g for `D` and `E` only (noise section below): at most 0.4
 percentage points; `C` and `D0` were not repeated (the noise runs reuse the run 0 of `D0`), and credit-g finishes before the time
-limit and repeats identically, so the bound rests on pol alone. On that basis the text may say "clearly better" or "clearly worse" (the fold CI excludes zero) for these contrasts,
+limit and repeats identically, so the bound rests on pol alone. On that basis the text may say "clearly better" or "clearly worse" (in v1.2 by the Nadeau-Bengio test, below) for these contrasts,
 with the caveat that the spread is measured on 2 datasets of 12; the sign count stays the headline and the CI count is given
 next to it (decided by the author 2026-11-19). The tables and dots colour by the fold CI.
+
+From v1.2 (external review, 2026-12-02) "clearly better" and "clearly worse" mean the Nadeau-Bengio corrected t-test over
+the 5 folds rejects zero at p < 0.05 (`article/README.md`; `exp02_contrasts_nb.csv`, `exp02_contrasts_summary_nb.csv`, claims
+`s2_*_nb_*`); the fold-bootstrap counts below are kept after a slash as `NB/bootstrap`. Binary datasets also get AUC
+(`metric == 'auc'` in the same tables, `exp02_contrasts_nb_table`).
 
 The article tables are anchored on `A_def`, AutoGluon's default LightGBM: `B_def` over `A_def` (new features with
 default hyperparameters) and `D` over `A_def` (the full ensemble) are the main contrasts, next to `D` over `D0`,
@@ -28,26 +40,40 @@ default hyperparameters) and `D` over `A_def` (the full ensemble) are the main c
 
 ## Findings (descriptive; 4 datasets per task type)
 
-Counts are better by sign on binary, multiclass and regression; the number clearly better by the fold CI follows in
-brackets for single-model contrasts, and for `D` over `A_def` (3, 4, 4 clearly better of 4, none clearly worse), `D` over
-`D0` (0, 2, 2 clearly better; 0, 1, 0 clearly worse) and `E` over `D0` (0, 1, 0 clearly better; 4, 1, 2 clearly worse),
-in the order binary, multiclass, regression (`s2_*_clear_better`, `s2_*_clear_worse`).
+Counts are better by sign on binary, multiclass and regression; the number clearly better follows in brackets as
+`NB/bootstrap` for single-model contrasts, and for `D` over `A_def` (clearly better 3/3, 3/4, 4/4 of 4, none clearly worse),
+`D` over `D0` (clearly better 0/0, 1/2, 2/2; clearly worse 0/0, 1/1, 0/0) and `E` over `D0` (clearly better 0/0, 1/1, 0/0;
+clearly worse 0/4, 0/1, 1/2), in the order binary, multiclass, regression (`s2_*_nb_*`, `s2_*_clear_*`).
 
 - `D` over `A_def`: 4, 4 and 4 of 4 by sign (`s2_d_a_def_*`). `D` is `best_quality` with the 2023 portfolio, bagging
   and stacking; it has no TabPrep model, and it bundles many models, so it does not say which part helps.
-- `B_def` over `A_def` (the `_r13` feature group with default hyperparameters, one model against one model): 1 (0), 2
-  (2) and 2 (2) of 4 (`s2_single_b_def_a_def_*`).
+- `B_def` over `A_def` (the `_r13` feature group with default hyperparameters, one model against one model): 1 (0/0), 2
+  (1/2) and 2 (1/2) of 4 (`s2_single_b_def_a_def_*`).
+- Bagging alone (`A_bag` over `A_def`; `A_bag` is the default LightGBM bagged as `best_quality` bags, 8 folds, no stacking,
+  `worker_bag.py`): 4, 4 and 4 of 4 by sign, clearly better 1/4, 2/4 and 3/4, none clearly worse (`s2_abag_adef_*`; at the edge:
+  okcupid-stem p 0.049). The portfolio on top of the same bagging (`D0` over `A_bag`): 4, 4 and 4 of 4, clearly better 3/3, 3/4
+  and 3/3, none clearly worse (`s2_d0_abag_*`; at the edge: credit-g p 0.047, pendigits p 0.040). So bagging one default model
+  is better by sign on all 12 datasets (clearly on 6) and the 2023 portfolio adds to it on all 12 (clearly on 9).
+- `B` over `A_def` (the full `_r13` model against AutoGluon's default LightGBM): 1, 4 and 2 of 4 by sign, clearly better 1/1,
+  2/4, 0/2, clearly worse 1/3, 0/0, 1/1 (`s2_b_adef_*`; at the edge: credit-g p 0.043; the regression loss is elevators, where `B` trains to AutoGluon's 10,000-round cap).
 - Stacking over the same portfolio (`D` over `D0`): 1, 2 and 3 of 4 by sign. On all four binary datasets `D`
-  trained no level-2 models (model counts equal `D0`'s, for example 109 and 109 on credit-g; why was not
-  investigated), so there `D` over `D0` compares two runs of the same configuration, and two datasets are exactly
-  equal. It is a stacking comparison on multiclass and regression only. Largest gains: pol +17.5%, pendigits +10.3%;
+  trained no level-2 models (model counts equal `D0`'s, for example 109 and 109 on credit-g), so there `D` over `D0`
+  compares two runs of the same configuration, and two datasets are exactly equal. It is a stacking comparison on
+  multiclass and regression only. Why (found 2026-12-02): `D` never sets `num_stack_levels`; `best_quality` sets
+  `auto_stack=True`, and AutoGluon 1.6.3 then chooses the levels in `get_validation_and_stacking_method`
+  (`autogluon/tabular/configs/pipeline_presets.py`): the size curve allows one level from 750 training rows, but it is used
+  only if dynamic stacking is on, or a bag holdout is used (from 1,000,000 rows), or the problem is not binary. `D` turns
+  dynamic stacking off (`dynamic_stacking=False`, so that `D` and `D0` spend the same budget), so on a binary problem the
+  level count stays 0. Calling the function with the outer-train sizes of the exp02 datasets gives 8 bag folds, 1 set and 0
+  stack levels on the four binary ones and 1 level on the others; with dynamic stacking left on (the preset's `auto`) every
+  dataset gets 1 level. So the "1 level" of `best_quality` holds only with its dynamic stacking. Largest gains: pol +17.5%, pendigits +10.3%;
   cmc is -1.6% (`s2_d_d0_*`).
 - The 2025 portfolio with `GBM_PREP` and no stacking (`E` over `D0`): 0, 2 and 1 of 4 by sign; negative on all 4
   binary datasets, on pendigits and cmc (-24.9% and -0.03%) and on 3 of 4 regression datasets (`s2_e_d0_*`). The arms are not matched in
   effort: `E` trains 6 to 18 models (including ensembles) and stops early (mean 346 s), `D0` 14 to 109 and runs to the
   budget (mean 559 s), so the contrast mixes the portfolio with the amount of search.
 - `B` over `B2` changes the features and the hyperparameters (`B2` is the portfolio's `_r21`: `extra_trees=False`,
-  learning rate 0.013, 20 leaves, no feature group): 1 (0), 4 (4) and 4 (4) of 4 (`s2_b_b2_*`). The
+  learning rate 0.013, 20 leaves, no feature group): 1 (0/0), 4 (2/4) and 4 (2/4) of 4; clearly worse on 2/2 binary datasets (`s2_b_b2_*`). The
   single-model section below separates features from hyperparameters.
 - Cost: mean wall per unit `A` 23 s, `B` 40 s, `B2` 21 s, `C` 83 s, `E` 346 s, `D0` 559 s, `D` 611 s;
   `D` and `D0` sit at the 600 s budget on most sets and overshoot it by up to about 110 s (`s2_wall_*`).
@@ -57,7 +83,7 @@ in the order binary, multiclass, regression (`s2_*_clear_better`, `s2_*_clear_wo
 `A` and `B` carry the `_r13` hyperparameters (a member of AutoGluon's 2025 portfolio, which it fits bagged:
 `extra_trees=True`,
 learning rate 0.019, 64 leaves, `lambda_l1` 0.91, `lambda_l2` 1.90), so `B - A` is the feature effect on top of that
-configuration (2 (2), 3 (3) and 4 (2) of 4, `s2_b_a_*`) and `D - A` the ensemble's gain over that baseline (4, 4 and 4
+configuration (2 (1/2), 3 (2/3) and 4 (2/2) of 4, `s2_b_a_*`) and `D - A` the ensemble's gain over that baseline (4, 4 and 4
 of 4 by sign, `s2_d_a_*`; cmc +0.7%). Arms: `A_def` (GBM, AutoGluon defaults, no bagging), `B_def` (`_r13` feature group, default
 hyperparameters), `A_et0` and `B_et0` (`A` and `B` with `extra_trees=False`), and four arms that return one
 `_r13` group to the default while keeping `A_et0`: sampling (`feature_fraction`, `bagging_*`), capacity (learning
@@ -65,7 +91,9 @@ rate, leaves, `min_data_in_leaf`), regularization (`lambda_l1`, `lambda_l2`) and
 `max_cat_to_onehot`, `min_data_per_group`). Per-dataset numbers: `s2_single_*`, `s2_hp_*`, `s2_mean_loss_*`,
 `s2_rounds_*`, images `exp02_single_model*` and `exp02_hp_groups_table`.
 
-- `_r13` is not uniformly weak. `A` against `A_def` is clearly worse on 5 datasets: pol (-64.8%), sick (-68.0%),
+- `_r13` is not uniformly weak. Under the corrected test, on the eval metric, `A` against `A_def` is clearly worse on 2 datasets
+  (pol, elevators, both at AutoGluon's 10,000-round cap, below) and clearly better on 2 (Moneyball, mfeat-fourier; credit-g just
+  outside at p 0.052, though on AUC it is clearly better, p 0.018). By the fold bootstrap it is clearly worse on 5 datasets: pol (-64.8%), sick (-68.0%),
   elevators (-68.2%), kr-vs-kp (-61.8%) and bank-marketing (-0.8%, CI upper bound -0.02%: at the edge, other bootstrap seeds put it on zero, so 4 or 5); clearly better on 3: credit-g (+4.9%),
   mfeat-fourier (+10.1%) and Moneyball (+5.8%); the CI includes zero on the other 4 (pendigits +18.0%, socmob
   -33.2%).
@@ -95,7 +123,7 @@ rate, leaves, `min_data_in_leaf`), regularization (`lambda_l1`, `lambda_l2`) and
 - The feature-group effect depends on the hyperparameters under it. On pol the `_r13` features improve RMSE by
   42.1% on the full `_r13` set, by 12.0% with `extra_trees=False`, and worsen it by 9.3% with default
   hyperparameters (`s2_single_features_pol_*`). With default hyperparameters (`B_def` over `A_def`) the features
-  are better on 1 (0), 2 (2) and 2 (2) of 4 datasets. `B - A` is therefore not a measure of the feature group alone: the
+  are better on 1 (0/0), 2 (1/2) and 2 (1/2) of 4 datasets. `B - A` is therefore not a measure of the feature group alone: the
   same features give +42.1%, +12.0% and -9.3% on pol under three hyperparameter settings. On pol `B` over `A` compares a model that
   stops at 4,322 rounds with one at the 10,000 cap, and `B_et0` over `A_et0` 1,826 with 10,000, so those two gains
   mix the features with the cap; `B` over `B2` on pol (4,322 against 9,999) likewise. On elevators and kr-vs-kp both

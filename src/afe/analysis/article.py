@@ -297,15 +297,18 @@ CTR_UNIT = {"binary": "pp AUC", "multiclass": "% log loss", "regression": "% RMS
 CTR_OUTLIERS = ["fps_benchmark"]  # shown in the note under the table, not as a row; still counted in the summary rows
 
 
-def ctr_ablation_table() -> None:
+def ctr_ablation_table(nb: bool = False) -> None:
     """exp07: per dataset, `base` with `max_ctr_complexity=1` over the default CatBoost, and for each arm the effect over
     base with the default CatBoost, with `ctr=1` and their difference (`ctr=1` minus default), three numbers in a cell
     (default | ctr=1 | difference), in the unit of the task type given after the dataset name (AUC points for binary,
     % log loss for multiclass, % RMSE for regression). Shaded green or red where the fold CI of the difference excludes zero
     (green: the arm helps more once CatBoost has no combinations of its own). The last rows count datasets better by the
-    sign of the difference and clearly better or worse, outliers included; the outliers are in a note under the table."""
-    eff = pd.read_csv(RESULTS / "tidy" / "exp07_effects.csv")
-    summ = pd.read_csv(RESULTS / "tidy" / "exp07_summary.csv").set_index("arm")
+    sign of the difference and clearly better or worse, outliers included; the outliers are in a note under the table.
+    `nb=True` (external review, 2026-12-02) writes `ctr_ablation_nb_table`: shading by the Nadeau-Bengio test of the difference
+    (p < 0.05), count rows for it, and the bootstrap counts kept as rows for comparison."""
+    suffix = "_nb" if nb else ""
+    eff = pd.read_csv(RESULTS / "tidy" / f"exp07_effects{suffix}.csv")
+    summ = pd.read_csv(RESULTS / "tidy" / f"exp07_summary{suffix}.csv").set_index("arm")
     arms = [a for a in exp07.ARMS if a in set(eff.arm)]
     e = eff.set_index(["dataset", "arm"])
     task = eff.drop_duplicates("dataset").set_index("dataset").task
@@ -317,10 +320,15 @@ def ctr_ablation_table() -> None:
         row.append(("text", pct(b.effect_diff)) if b is not None else ("text", ""))
         for a in arms:
             r = e.loc[(dataset, a)] if (dataset, a) in e.index else None
-            row.append(("arm", f"{pct(r.effect_default)} | {pct(r.effect_ctr1)} | {pct(r.effect_diff)}", r.ci_lo_diff, r.ci_hi_diff)
+            lo, hi = ((1 if r.nb == "better" else 0), (-1 if r.nb == "worse" else 0)) if nb and r is not None else \
+                (r.ci_lo_diff, r.ci_hi_diff) if r is not None else (0, 0)
+            row.append(("arm", f"{pct(r.effect_default)} | {pct(r.effect_ctr1)} | {pct(r.effect_diff)}", lo, hi)
                        if r is not None else ("text", ""))
         rows.append(row)
-    for text, col in (("better (sign)", "n_better"), ("clearly better", "n_clear_better"), ("clearly worse", "n_clear_worse")):
+    count_rows = (("better (sign)", "n_better"), ("NB better (p < 0.05)", "n_nb_better"), ("NB worse (p < 0.05)", "n_nb_worse"),
+                  ("bootstrap: clearly better", "n_clear_better"), ("bootstrap: clearly worse", "n_clear_worse")) if nb else \
+        (("better (sign)", "n_better"), ("clearly better", "n_clear_better"), ("clearly worse", "n_clear_worse"))
+    for text, col in count_rows:
         rows.append([text, ("text", "")] + [("count", f"{int(summ.loc[a, col])} of {int(summ.loc[a, 'n_datasets'])}") if a in summ.index
                                              else ("text", "") for a in arms])
     df = pd.DataFrame(rows, columns=["dataset (unit); arm cells: default | ctr=1 | diff", "base: ctr=1 vs default"] + [label(a) for a in arms])
@@ -330,7 +338,7 @@ def ctr_ablation_table() -> None:
         parts = [f"base {pct(e.loc[(d, 'base')].effect_diff)}"]
         parts += [f"{label(a)} diff {pct(e.loc[(d, a)].effect_diff)}" for a in arms if (d, a) in e.index]
         notes.append(f"Outlier not shown: {d} ({CTR_UNIT[task[d]]}): " + ", ".join(parts) + "; counted in the summary rows.")
-    table(df, "ctr_ablation_table", lambda v: v[1], shade, col_width=3.8, first_width=4.9, header_size=10.5, note="\n".join(notes))
+    table(df, f"ctr_ablation{suffix}_table", lambda v: v[1], shade, col_width=3.8, first_width=4.9, header_size=10.5, note="\n".join(notes))
 
 
 def cat_subgroup_table() -> None:
@@ -399,6 +407,63 @@ def lama_table() -> None:
     table(t, "exp06_lama_diag_table", lambda v: f"{v:.2f}", lambda v: None, col_width=1.7, first_width=3.6)
 
 
+NB_PAIRS = {"exp02": ["B-A_def", "B_def-A_def", "D-A_def", "A_bag-A_def", "D0-A_bag", "D-D0", "E-D0", "B-B2"],
+            "exp06": list(exp06.CONTRASTS)}
+
+
+def contrast_nb_table(tag: str, name: str) -> None:
+    """exp02 or exp06 contrasts with the Nadeau-Bengio criterion (external review, 2026-12-02). Per dataset the effect in % of the
+    eval loss (log loss or RMSE) and, for binary datasets, a second row with the AUC difference in points; green or red where the
+    NB test gives p < 0.05. Per task type and metric: better by sign, NB better and worse, and the bootstrap counts of the
+    earlier tables (fold CI excludes zero) for comparison."""
+    per = pd.read_csv(RESULTS / "tidy" / f"{tag}_contrasts_nb.csv")
+    summ = pd.read_csv(RESULTS / "tidy" / f"{tag}_contrasts_summary_nb.csv")
+    names = [c for c in NB_PAIRS[tag] if c in set(per.contrast)]
+    rows = []
+    for task, dataset in per[["task", "dataset"]].drop_duplicates().sort_values(["task", "dataset"]).itertuples(index=False):
+        for metric in ("loss", "auc"):
+            g = per[(per.dataset == dataset) & (per.metric == metric)].set_index("contrast")
+            if len(g):
+                label_ = f"{dataset} ({task[:3]}{', AUC' if metric == 'auc' else ''})"
+                rows.append([label_] + [(metric, g.effect.get(c, np.nan), g.nb.get(c, "")) for c in names])
+    for task in TASKS:
+        for metric in ("loss", "auc"):
+            s = summ[(summ.task == task) & (summ.metric == metric)].set_index("contrast")
+            if not len(s):
+                continue
+            what = f"{task}{' AUC' if metric == 'auc' else ''}"
+            for text, col in (("better (sign)", "n_better"), ("NB better", "n_nb_better"), ("NB worse", "n_nb_worse"),
+                              ("bootstrap better", "n_clear_better"), ("bootstrap worse", "n_clear_worse")):
+                rows.append([f"{what}: {text}"] + [(None, int(s[col].get(c, 0)), int(s.n_datasets.get(c, 0))) for c in names])
+    df = pd.DataFrame(rows, columns=["dataset"] + names)
+
+    def cell(v):
+        if v[0] is None:
+            return f"{v[1]} of {v[2]}"
+        if np.isnan(v[1]):
+            return ""
+        r = round(v[1] * 100, 1 if v[0] == "loss" else 2) + 0.0  # + 0.0: no "-0.0"
+        return (f"{r:+.1f}%" if v[0] == "loss" else f"{r:+.2f} pp") if r else ("0.0%" if v[0] == "loss" else "0.00 pp")
+
+    def shade(v):
+        if v[0] is None:
+            return "#f3f3f3"
+        return {"better": "#cfe9d3", "worse": "#f3cccc"}.get(v[2])
+
+    table(df, name, cell, shade, col_width=min(1.5, (11 - 3.6) / len(names)), first_width=3.6, header_size=10)
+
+
+def cat_subgroup_nb_table() -> None:
+    """`cat_subgroup_table` with the Nadeau-Bengio counts (p < 0.05 over the 10 splits) next to the bootstrap ones."""
+    s = pd.read_csv(RESULTS / "tidy" / "exp04_cat_summary_nb.csv")
+    s = s[s.task == "all"].sort_values(["arm", "model"])
+    t = pd.DataFrame({"arm, downstream model": [f"{label(r.arm)}, {r.model}" for r in s.itertuples()],
+                      "n datasets": s.n_datasets.to_numpy(), "better (sign)": s.n_better.to_numpy(), "identical": s.n_equal.to_numpy(),
+                      "NB better": s.n_nb_better.to_numpy(), "NB worse": s.n_nb_worse.to_numpy(),
+                      "bootstrap: clearly better": s.n_clear_better.to_numpy(), "bootstrap: clearly worse": s.n_clear_worse.to_numpy()})
+    table(t, "cat_subgroup_nb_table", lambda v: str(v), lambda v: None, col_width=1.5, first_width=3.2, header_size=10)
+
+
 def main() -> None:
     summ = pd.read_csv(RESULTS / "tidy" / "exp04_summary.csv")
     eff = pd.read_csv(RESULTS / "tidy" / "exp04_effects.csv")
@@ -422,11 +487,15 @@ def main() -> None:
     hp_groups_table()
     lama_table()
     cat_subgroup_table()
+    cat_subgroup_nb_table()
+    contrast_nb_table("exp02", "exp02_contrasts_nb_table")
+    contrast_nb_table("exp06", "exp06_contrasts_nb_table")
     if (RESULTS / "tidy" / "exp09_effects.csv").exists():  # after `make exp09` and aggregate
         numcast_table()
         types_table()
     if (RESULTS / "tidy" / "exp07_effects.csv").exists():  # after `make exp07`
         ctr_ablation_table()
+        ctr_ablation_table(nb=True)
     if len(pd.read_csv(RESULTS / "tidy" / "noise_contrasts.csv")):  # after `make exp02-noise exp06-noise` and noise
         noise_table("exp02", "exp02_noise_table")
         noise_table("exp06", "exp06_noise_table")

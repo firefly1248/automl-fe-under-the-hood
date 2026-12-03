@@ -16,7 +16,9 @@ or RMSE (regression), mean over folds per dataset with a fold-bootstrap 95% CI. 
 only, not between repeated runs of a time-limited tool. The noise measurement (below) shows it matters for `h2o` (5 to 10
 points) and not for `lama` or `ag_best` (at most 0.4 points). Decided by the author 2026-11-19: "clearly better" or "clearly
 worse" (the fold CI excludes zero) may be said for `lama` over `ag_best`, with the caveat that the spread is measured on 2
-datasets; for `h2o` the text uses sign counts only. The tables and dots colour by the fold CI.
+datasets; for `h2o` the text uses sign counts only. The tables and dots colour by the fold CI. From v1.2 (external review,
+2026-12-02) "clearly" means the Nadeau-Bengio corrected t-test over the 5 folds (`article/README.md`, `exp06_contrasts_nb.csv`,
+`s6_*_nb_*`); the bootstrap counts are given beside it as `NB/bootstrap`.
 
 ## Findings (descriptive; 4 binary, 2 multiclass, 4 regression datasets)
 
@@ -28,10 +30,16 @@ each other (`s6_noise_lama_ag_*`); on credit-g their fold losses are identical a
 pol. `h2o` does not: the effect of `h2o` over `ag_best` moves by 9.7 points on credit-g (-13.1%, -4.2%, -3.4%) and by 5.0
 points on pol (-7.6%, -11.6%, -6.7%), and its mean loss differs between runs by 8.5% and 4.7% (`s6_noise_h2o_*`). The
 fold CI of `h2o` over `ag_best` is 25 points wide on both, so the repeats stay inside it, but one run of `h2o` does not
-fix its place between `lama` and `ag_best` on these datasets. Two datasets of ten.
+fix its place between `lama` and `ag_best` on these datasets. Two datasets of ten. This is what the H2O documentation
+leads one to expect: the AutoML `seed` parameter "can only guarantee reproducibility under certain conditions", and
+"`max_models` must be used because `max_runtime_secs` is resource limited"
+([H2O AutoML, optional miscellaneous parameters](https://docs.h2o.ai/h2o/latest-stable/h2o-docs/automl.html#optional-miscellaneous-parameters),
+docs 3.46.0.12, read 2026-12-02); the same note also asks to exclude DeepLearning. These arms set a seed and
+`max_runtime_secs`, without `max_models` and without excluding DeepLearning.
 
 - `ag_best` is the strongest arm. `lama` is better than it on 0 of 4, 1 of 2 and 1 of 4 datasets (`s6_lama_ag_*`), clearly
-  worse (the fold CI excludes zero) on 4 of 4, 1 of 2 and 3 of 4 and clearly better on none (`s6_lama_ag_*_clear_worse`);
+  worse on 1/4 of 4, 1/1 of 2 and 3/3 of 4 (`NB/bootstrap`, `s6_lama_ag_*_nb_worse`, `s6_lama_ag_*_clear_worse`; at the edge: bank-marketing p 0.045) and
+  clearly better on none (`s6_lama_ag_*_nb_better`, `s6_lama_ag_*_clear_better`);
   `h2o` is better on 0 of 4, 0 of 2 and 0 of 4 (`s6_h2o_ag_*`).
 - Target encoding in H2O encodes only columns of 25 or more levels (the probe left a 24-level column raw; claim
   `s2_h2o_te_columns_encoded`). Only okcupid-stem (7,019 levels) and Moneyball (39) have such a column, and `h2o_te` is
@@ -59,8 +67,12 @@ Arms, regression only, 5 folds each (`worker_lama_diag.py`): `lama_num` (all col
 category codes as numbers), `lama_full` (`TabularUtilizedAutoML`) and `lama_num_full` (both). Per-dataset numbers:
 `s6_lama_diag_*` and the `exp06_lama_diag_table` image.
 
-- Numeric roles are what helps. pol: 4.91 to 4.07 (+17.2%, CI [14.7%, 19.5%]), a modest gain over `A_def` (4.30)
-  and over both base GBMs. socmob: 20.59 to 17.98 (+12.0%, CI [2.2%, 23.3%]), level with `A_def` (18.00). Forcing
+- Numeric roles are what helps on pol: 4.91 to 4.07 (+17.2%, CI [14.7%, 19.5%], Nadeau-Bengio p 0.001), a modest gain over
+  `A_def` (4.30) and over both base GBMs. socmob: 20.59 to 17.98 (+12.0%, CI [2.2%, 23.3%]), level with `A_def` (18.00), but with
+  5 folds the corrected test does not separate it from zero (p 0.26), nor the two socmob gains below (p 0.24 and 0.12;
+  `s6_lama_diag_p_nb_*`), so on socmob only the direction is shown. The +12.0% (as
+  every percentage in this list) is the mean over folds of the per-fold improvement; the reduction of the mean RMSE,
+  1 - 17.98 / 20.59, is 12.7% (`s6_lama_diag_rel_of_means_*`, `results/tidy/exp06_lama_diag_rel.csv`). Forcing
   numeric roles does not stop LAMA from dropping columns: `lama_num` uses 26 of 48 columns on pol in every fold
   (the default arm does not record it). Which of the 22 dropped columns or the changed types explains the gain was
   not isolated.

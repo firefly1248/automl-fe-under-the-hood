@@ -36,6 +36,8 @@ CONTRASTS = {  # name -> (arm, reference); improvement of arm over reference
     # worker_hp.py, elevators, kr-vs-kp and socmob only: one group of `_r13` values back to default, against A_et0
     **{f"A_et0_no{g}-A_et0": (f"A_et0_no{g}", "A_et0") for g in ("samp", "cap", "reg", "cat")},
     "A_et0_noreg-A_def": ("A_et0_noreg", "A_def"), "A_et0_nocat-A_def": ("A_et0_nocat", "A_def"),
+    # external review 2026-12-02: TabPrep `_r13` as shipped against default LightGBM; bagging and the portfolio told apart
+    "B-A_def": ("B", "A_def"), "A_bag-A_def": ("A_bag", "A_def"), "D0-A_bag": ("D0", "A_bag"),
 }
 MAIN = ["B_def-A_def", "D-A_def", "D-D0", "E-D0", "B-B2"]  # anchored on A_def, AutoGluon's default LightGBM
 SINGLE = ["B-A", "D-A", "A-A_def", "A_et0-A", "B_et0-A_et0", "B-B_def", "B_et0-B"]  # the `_r13` hyperparameters in a single model

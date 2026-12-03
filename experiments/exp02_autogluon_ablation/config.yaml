@@ -6,7 +6,8 @@ protocol:            # hashed into every unit; limits and the machine-dependent 
   time_limit: 600
   eval_metric: {binary: log_loss, multiclass: log_loss, regression: root_mean_squared_error}
 arms: [A, B, B2, C, D, D0, E,   # defined in worker.py
-        A_def, B_def, A_et0, B_et0]   # single-model diagnostics, worker_single.py
+        A_def, B_def, A_et0, B_et0,   # single-model diagnostics, worker_single.py
+        A_bag]   # A_def bagged as in best_quality, no stacking (worker_bag.py; external review 2026-12-02)
 # one `_r13` hyperparameter group of A_et0 back to the default (worker_hp.py), only where A_et0 still trailed A_def after
 # extra_trees=False: elevators, kr-vs-kp and socmob (pol and okcupid-stem also trail and were not run)
 hp_groups:

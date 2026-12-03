@@ -1,0 +1,7 @@
+dataset,arm,rmse,rmse_lama,rel_of_means
+pol,lama_num,4.070547,4.914567,0.171738
+pol,lama_full,4.914567,4.914567,0.0
+pol,lama_num_full,4.070547,4.914567,0.171738
+socmob,lama_num,17.983691,20.588689,0.126526
+socmob,lama_full,20.158259,20.588689,0.020906
+socmob,lama_num_full,17.125324,20.588689,0.168217

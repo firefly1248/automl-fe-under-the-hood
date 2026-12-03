@@ -1,0 +1,13 @@
+contrast,task,metric,n_datasets,n_better,n_clear_better,n_clear_worse,n_nb_better,n_nb_worse
+h2o-ag,binary,auc,4,0,0,3,0,1
+h2o-ag,binary,loss,4,0,0,3,0,1
+h2o-ag,multiclass,loss,2,0,0,1,0,1
+h2o-ag,regression,loss,4,0,0,3,0,0
+h2o_te-h2o,binary,auc,4,2,0,0,0,0
+h2o_te-h2o,binary,loss,4,2,0,1,0,0
+h2o_te-h2o,multiclass,loss,2,0,0,1,0,0
+h2o_te-h2o,regression,loss,4,1,0,2,0,0
+lama-ag,binary,auc,4,0,0,4,0,0
+lama-ag,binary,loss,4,0,0,4,0,1
+lama-ag,multiclass,loss,2,1,0,1,0,1
+lama-ag,regression,loss,4,1,0,3,0,3

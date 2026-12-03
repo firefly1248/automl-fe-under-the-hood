@@ -27,6 +27,7 @@ Each folder in `experiments/` has a README with the question, method, findings a
 | exp07_ctr_ablation | CatBoost target statistics ablation on the exp04 features |
 | exp08_skrub_probe | what the skrub `TableVectorizer` defaults do to each column |
 | exp09_numcast | diagnostics for categorical handling: number-like categoricals, integer codes |
+| exp10_round_cap | round cap: exp04 and exp09 fits on fps_benchmark and auction_verification refit with raised round limits and learning rates; TabPrep probe |
 
 ## Setup
 
@@ -52,7 +53,7 @@ make claims      # recompute every claim and compare with the approved values
 ```
 
 Rerunning needs `make data` first (downloads the datasets to ~/.cache/afe, writes results/datasets.md), then
-`make exp01 ... exp09` (targets in the Makefile, runtimes and run order in the experiment READMEs). The H2O arms
+`make exp01 ... exp10` (targets in the Makefile, runtimes and run order in the experiment READMEs). The H2O arms
 of exp06 need `envs/h2o` and Java 17.
 
 ## Layout

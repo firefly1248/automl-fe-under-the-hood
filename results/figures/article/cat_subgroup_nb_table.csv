@@ -1,0 +1,5 @@
+"arm, downstream model",n datasets,better (sign),identical,NB better,NB worse,bootstrap: clearly better,bootstrap: clearly worse
+"AutoGluon default, catboost",27,15,4,0,0,3,2
+"AutoGluon default, lgbm",28,1,22,0,0,1,1
+"skrub TableVectorizer, catboost",27,11,0,2,5,5,7
+"skrub TableVectorizer, lgbm",28,12,1,3,2,6,10

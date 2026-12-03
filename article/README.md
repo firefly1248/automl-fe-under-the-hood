@@ -45,6 +45,36 @@ t-interval: a few "clearly" counts sit at the edge and move by one under other b
 for H2O the claim register keeps the clear counts for the tables only.
 
 In the contrast tables `better (sign)` counts datasets whose mean effect is above zero; `clearly better` and
-`clearly worse` count datasets whose fold CI excludes zero. Dots in the contrast figures use the same colours.
+`clearly worse` count datasets whose fold CI excludes zero (the v1.0 and v1.1 meaning, superseded by the section below). Dots in the contrast figures use the same colours.
+
+## "Clearly" after the external review of 2026-12-02: Nadeau-Bengio
+
+The fold bootstrap calls too many datasets "clearly" different, for two reasons: a percentile bootstrap over 5 or 10 values
+is too narrow even when the splits are independent, and the splits are not independent, since they share training rows. From v1.2 "clearly better" or "clearly worse" means the Nadeau-Bengio corrected resampled t-test (`afe.analysis.stats.nb_test`)
+rejects zero at alpha 0.05: the variance of the mean of the J per-split values (the per-split relative improvement in exp02
+and exp06, the per-split difference elsewhere) is taken as (1/J + n_test/n_train) s^2 instead of s^2/J, J = 10 splits for
+exp04 and exp07 (repeats 0 and 1 times 5 folds; ratio about 0.294) and J = 5 for exp02 and exp06 (repeat 0; ratio about 0.25).
+exp07 has 10 splits and uses J = 10, not the 5 the review asked for. The `*_nb_table` images (`exp02_contrasts_nb_table`,
+`exp06_contrasts_nb_table`, `cat_subgroup_nb_table`, `ctr_ablation_nb_table`) show both counts; claims `*_nb_*`, with the
+bootstrap counts kept under their old ids (for AUC, where
+the old register had no bootstrap count, under `*_binary_auc_clear_*`). AUC rows for the binary datasets of exp02 and exp06 are in the same tables.
+
+False-positive rate under a true zero effect (`afe.analysis.nb_sim`, `results/tidy/nb_sim.csv`, 5,000 simulations each;
+the per-split differences are equicorrelated normals, correlation 0 or r / (1 + r) with r = n_test / n_train, the value the
+correction assumes; `s4_nb_sim_*`):
+
+| splits | correlation | fold bootstrap CI excludes zero | Nadeau-Bengio p < 0.05 |
+|---|---|---|---|
+| 5 | 0 | 16.4% | 1.4% |
+| 5 | 0.2 | 32.9% | 4.8% |
+| 10 | 0 | 9.6% | 0.2% |
+| 10 | 0.227 | 37.9% | 5.1% |
+
+So with 5 folds the bootstrap calls 16 to 33% of null datasets "clearly" different, the corrected test about 5% or less. The 5%
+at the assumed correlation holds by construction; the simulation does not test whether that correlation is the right one for
+these data, nor two repeats of 5-fold CV taken as J = 10 (exp04, exp07). n_train is the fit rows in exp04 and exp07 but the
+outer training rows in exp02 and exp06, where an unbagged AutoGluon model fits on less (it holds out 10 to 20% for early
+stopping); with that smaller n_train a few p values just under 0.05 move above it, so the claim texts mark counted cells
+with 0.04 <= p < 0.05 as "at the edge".
 
 Arm names on the images are the readable labels of `ARM_LABEL` in `src/afe/analysis/figures.py` (one mapping for every image); the CSVs behind the images, the tidy tables and the claims keep the arm names, except that the CSV of a table image is the text of its cells and so carries the labels.

@@ -1,5 +1,6 @@
 dataset,task,arm,n_folds,loss_mean,loss_sd,wall_s_mean
 Moneyball,regression,A,5,22.845423,0.614901,14.39
+Moneyball,regression,A_bag,5,23.340201,0.663586,10.77
 Moneyball,regression,A_def,5,24.255191,0.675857,4.554
 Moneyball,regression,A_et0,5,24.092272,0.541904,6.022
 Moneyball,regression,B,5,22.666731,1.036267,5.158
@@ -11,6 +12,7 @@ Moneyball,regression,D,5,21.178836,0.73824,699.66
 Moneyball,regression,D0,5,21.149844,0.802738,422.082
 Moneyball,regression,E,5,21.259199,0.755477,96.904
 bank-marketing,binary,A,5,0.195261,0.002777,41.826
+bank-marketing,binary,A_bag,5,0.191367,0.00377,12.512
 bank-marketing,binary,A_def,5,0.193677,0.004006,4.416
 bank-marketing,binary,A_et0,5,0.192232,0.003361,14.974
 bank-marketing,binary,B,5,0.198132,0.003466,23.674
@@ -22,6 +24,7 @@ bank-marketing,binary,D,5,0.18776,0.002665,630.342
 bank-marketing,binary,D0,5,0.187743,0.002684,629.514
 bank-marketing,binary,E,5,0.188469,0.002427,614.372
 cmc,multiclass,A,5,0.912367,0.028502,9.48
+cmc,multiclass,A_bag,5,0.907759,0.035536,11.478
 cmc,multiclass,A_def,5,0.920303,0.040392,7.536
 cmc,multiclass,A_et0,5,0.915288,0.031664,6.702
 cmc,multiclass,B,5,0.905956,0.035622,7.186
@@ -33,6 +36,7 @@ cmc,multiclass,D,5,0.90629,0.038576,702.68
 cmc,multiclass,D0,5,0.892441,0.039416,392.174
 cmc,multiclass,E,5,0.892762,0.040242,51.746
 credit-g,binary,A,5,0.496985,0.027976,3.888
+credit-g,binary,A_bag,5,0.510208,0.027646,10.978
 credit-g,binary,A_def,5,0.522226,0.021731,3.752
 credit-g,binary,A_et0,5,0.505878,0.030422,3.714
 credit-g,binary,B,5,0.48445,0.03778,3.846
@@ -44,6 +48,7 @@ credit-g,binary,D,5,0.485269,0.028404,327.012
 credit-g,binary,D0,5,0.485269,0.028404,328.02
 credit-g,binary,E,5,0.487589,0.029811,43.674
 elevators,regression,A,5,0.003559,0.00022,10.956
+elevators,regression,A_bag,5,0.002068,6e-05,12.806
 elevators,regression,A_def,5,0.002116,6.4e-05,10.562
 elevators,regression,A_et0,5,0.00339,0.000205,9.772
 elevators,regression,A_et0_nocap,5,0.003378,0.000208,7.69
@@ -59,6 +64,7 @@ elevators,regression,D,5,0.001784,4.1e-05,616.214
 elevators,regression,D0,5,0.001813,4.8e-05,585.846
 elevators,regression,E,5,0.001846,5.1e-05,617.094
 kr-vs-kp,binary,A,5,0.036821,0.004233,13.61
+kr-vs-kp,binary,A_bag,5,0.018712,0.008027,12.294
 kr-vs-kp,binary,A_def,5,0.024792,0.00872,5.046
 kr-vs-kp,binary,A_et0,5,0.035021,0.003761,12.614
 kr-vs-kp,binary,A_et0_nocap,5,0.032713,0.003751,9.766
@@ -74,6 +80,7 @@ kr-vs-kp,binary,D,5,0.015,0.004041,632.68
 kr-vs-kp,binary,D0,5,0.015026,0.004038,631.798
 kr-vs-kp,binary,E,5,0.01807,0.003935,133.204
 mfeat-fourier,multiclass,A,5,0.454705,0.026348,17.612
+mfeat-fourier,multiclass,A_bag,5,0.461645,0.023004,15.512
 mfeat-fourier,multiclass,A_def,5,0.506373,0.034146,10.988
 mfeat-fourier,multiclass,A_et0,5,0.474201,0.027173,12.91
 mfeat-fourier,multiclass,B,5,0.454896,0.024523,19.654
@@ -85,6 +92,7 @@ mfeat-fourier,multiclass,D,5,0.367209,0.020457,622.408
 mfeat-fourier,multiclass,D0,5,0.388103,0.025044,618.51
 mfeat-fourier,multiclass,E,5,0.36475,0.017769,505.03
 okcupid-stem,multiclass,A,5,0.573907,0.006473,30.422
+okcupid-stem,multiclass,A_bag,5,0.570261,0.00707,13.406
 okcupid-stem,multiclass,A_def,5,0.573273,0.008437,6.306
 okcupid-stem,multiclass,A_et0,5,0.581355,0.005007,17.108
 okcupid-stem,multiclass,B,5,0.563394,0.007822,24.776
@@ -96,6 +104,7 @@ okcupid-stem,multiclass,D,5,0.559488,0.007132,626.33
 okcupid-stem,multiclass,D0,5,0.559408,0.007036,617.482
 okcupid-stem,multiclass,E,5,0.559127,0.007041,612.016
 pendigits,multiclass,A,5,0.029564,0.005521,56.996
+pendigits,multiclass,A_bag,5,0.032037,0.007029,17.63
 pendigits,multiclass,A_def,5,0.037708,0.010792,12.53
 pendigits,multiclass,A_et0,5,0.03337,0.006066,44.292
 pendigits,multiclass,B,5,0.024511,0.005377,158.286
@@ -107,6 +116,7 @@ pendigits,multiclass,D,5,0.015733,0.005145,627.84
 pendigits,multiclass,D0,5,0.017524,0.005633,624.426
 pendigits,multiclass,E,5,0.021279,0.005614,622.466
 pol,regression,A,5,7.062335,0.219331,52.608
+pol,regression,A_bag,5,4.194555,0.290484,18.524
 pol,regression,A_def,5,4.295535,0.300324,40.904
 pol,regression,A_et0,5,4.586464,0.174802,132.31
 pol,regression,B,5,4.090618,0.137879,166.564
@@ -118,6 +128,7 @@ pol,regression,D,5,2.601499,0.152121,644.482
 pol,regression,D0,5,3.154209,0.15771,640.884
 pol,regression,E,5,3.114096,0.167772,613.13
 sick,binary,A,5,0.054798,0.016923,12.942
+sick,binary,A_bag,5,0.029355,0.01234,11.95
 sick,binary,A_def,5,0.035158,0.016615,4.068
 sick,binary,A_et0,5,0.035073,0.016408,7.658
 sick,binary,B,5,0.041335,0.01198,12.236
@@ -129,6 +140,7 @@ sick,binary,D,5,0.022895,0.011471,573.336
 sick,binary,D0,5,0.022895,0.011471,569.18
 sick,binary,E,5,0.024333,0.011146,176.618
 socmob,regression,A,5,22.033114,2.635035,6.068
+socmob,regression,A_bag,5,15.522046,3.540567,11.372
 socmob,regression,A_def,5,17.999961,4.952073,4.534
 socmob,regression,A_et0,5,19.832203,2.379628,12.582
 socmob,regression,A_et0_nocap,5,20.253277,2.488979,5.908

@@ -32,11 +32,16 @@ and the other arms 17). Mean wall time of a `ctr=1` fit: base 15.5 s, `lama_adv`
 (`s4_ctr_*`, `ctr_ablation_table`). Effects are in the primary metric of the task type, as in exp04: AUC points for binary,
 % log loss for multiclass, % RMSE for regression (the table labels the unit on every row). No median over datasets: the units differ.
 
-- `base` alone, `ctr=1` over default CatBoost: better on 4 of 17 datasets by sign, clearly worse on 7 (fold CI excludes
-  zero), clearly better on 1. The largest losses without CatBoost's own combinations: fps_benchmark (RMSE 5.56 against 0.90,
+- `base` alone, `ctr=1` over default CatBoost: better on 4 of 17 datasets by sign, clearly worse on 4 under the Nadeau-Bengio test of v1.2
+  (`article/README.md`; at the edge: adult p 0.048; 7 by the fold bootstrap CI), clearly better on none (1 by the bootstrap). The largest losses without CatBoost's own combinations: fps_benchmark (RMSE 5.56 against 0.90,
   -537%, an outlier shown in a note under the table, not as a row), socmob -25.8% RMSE, Amazon_employee_access -2.8 AUC points.
 - Paired difference `ctr=1` minus default (the arm helps more once CatBoost has no combinations of its own), better by sign /
-  clearly better / clearly worse: `ag_tabprep_keepcat` 11 / 5 / 0 of 17, `lama_adv` 12 / 7 / 1 of 17, `openfe` 12 / 6 / 1 of 16.
+  clearly better / clearly worse as `NB/bootstrap` (J = 10 splits; `exp07_effects_nb.csv`, `s4_ctr_*_nb_*`): `ag_tabprep_keepcat`
+  11 / 2/5 / 0/0 of 17, `lama_adv` 12 / 4/7 / 0/1 of 17, `openfe` 12 / 2/6 / 0/1 of 16. `lama_adv`'s CatBoost fits are identical
+  under both settings, so its difference only mirrors `base`'s change: its 4 NB datasets are `base`'s 4 NB-worse ones (at the edge:
+  adult, p 0.048). fps_benchmark
+  is among the NB datasets of `base`, `ag_tabprep_keepcat` and `lama_adv`, and its default CatBoost fits all stop at the 3,000-round
+  cap (exp10; `ctr=1` was not refit with raised limits).
   The sign counts are lopsided, but the large differences sit on three datasets, socmob, Amazon_employee_access and
   fps_benchmark, where `base` also loses most without combinations; elsewhere the differences are a fraction of a point.
   Brazilian_houses has huge fold-to-fold variation and no clear result.

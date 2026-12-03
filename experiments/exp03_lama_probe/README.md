@@ -49,5 +49,13 @@ numeric -> category and the reverse, `reason` names the rules that fired.
   encoding), 13 on diamonds (4 intersections) and 25 on Amazon_employee_access (10 intersections). Numbers for
   the article: the `s3_*` entries of `results/claims.yaml`.
 
+Roles after `fit_predict`: `probe_roles.py` (lama env, run by hand, default `TabularAutoML` on credit-g, repeat 0, fold 0)
+writes `results/tidy/exp03_roles_probe.json`. `TabularAutoML` has no `roles` or `used_features` attribute of its own; the
+fitted reader holds both. `automl.reader.roles` is a dict from input column to role object (20 entries on credit-g, the
+target excluded), and `automl.reader.dropped_features` lists the columns the reader dropped (only `__target__` here).
+`automl.reader.used_features` lists input column names, not generated features: `fit_predict` ends with
+`reader.upd_used_features(remove=...)`, which keeps only the columns some fitted pipeline reads, so it equals
+`automl.collect_used_feats()` (20 of 20 on credit-g), the columns needed at inference.
+
 Dates and text in LAMA: `probe_dates_text.py` (lama env, run by hand, no make target) writes
 `results/tidy/exp03_dates_text.csv`; the `s2_lama_*` claims read it.

@@ -30,7 +30,8 @@ SRC = ROOT / "src" / "afe"
 # diagnostic arms have their own worker file and hash, so adding them leaves the hashes of the first 7 arms alone
 SHARED = (SRC / "generators" / "ag_tabprep.py", SRC / "data" / "loaders.py", SRC / "data" / "splits.py")
 FILES = {**{a: ("worker_single.py",) for a in ("A_def", "B_def", "A_et0", "B_et0")},
-         **{a: ("worker_single.py", "worker_hp.py") for a in ("A_et0_nosamp", "A_et0_nocap", "A_et0_noreg", "A_et0_nocat")}}
+         **{a: ("worker_single.py", "worker_hp.py") for a in ("A_et0_nosamp", "A_et0_nocap", "A_et0_noreg", "A_et0_nocat")},
+         "A_bag": ("worker_bag.py",)}
 CODE = {arm: code_hash(HERE / "worker.py", *(HERE / f for f in FILES.get(arm, ())), *SHARED)
         for arm in CFG["arms"] + CFG["hp_groups"]["arms"]}
 
