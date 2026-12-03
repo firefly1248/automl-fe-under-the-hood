@@ -11830,7 +11830,7 @@
   tolerance: 0
   value: 2
   approved_value: 2
-  approved_git_sha: c8af8c5-dirty
+  approved_git_sha: 2cd3efb
 - id: s2_fg_kwargs_groupby_configs
   section: 2
   text: 'number of those configs (s2_fg_kwargs_configs) whose chain contains GroupByFeatureGenerator, RandomSubsetFeatureCompressionGenerator,
@@ -11845,7 +11845,7 @@
   tolerance: 0
   value: 2
   approved_value: 2
-  approved_git_sha: c8af8c5-dirty
+  approved_git_sha: 2cd3efb
 - id: s2_tabprep_route_presets
   section: 2
   text: 'number of AutoGluon 1.6.3 preset names, aliases included, whose portfolio reaches the TabPrep generators
@@ -11857,7 +11857,7 @@
   tolerance: 0
   value: 12
   approved_value: 12
-  approved_git_sha: c8af8c5-dirty
+  approved_git_sha: 2cd3efb
 - id: s2_tabprep_route_default_presets
   section: 2
   text: 'number of those preset names (s2_tabprep_route_presets) without the _v150 suffix: extreme_quality, extreme,
@@ -11869,4 +11869,4 @@
   tolerance: 0
   value: 6
   approved_value: 6
-  approved_git_sha: c8af8c5-dirty
+  approved_git_sha: 2cd3efb
