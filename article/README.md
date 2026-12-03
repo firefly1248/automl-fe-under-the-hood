@@ -1,6 +1,6 @@
 # Article
 
-One Medium article, "What automated feature engineering really does under the hood". Every number in it is a
+One Medium article, ["Inside six automatic feature engineering tools: nine families of tricks tested on 50 datasets"](https://iliaekhlakov.medium.com/inside-six-automatic-feature-engineering-tools-nine-families-of-tricks-tested-on-50-datasets-a6ac9404bb22). Every number in it is a
 claim id in `results/claims.yaml`; every image is a PNG of at least 1400 px in `results/figures/article/` with a
 hand-written `<name>.alt.txt` next to it (`make article` writes the PNGs and the data tables they render, as the text of the cells for the table images;
 the figure claims hash those tables). Section 4 carries `preview.png` (1500 x 680 px, white margins) in the text.

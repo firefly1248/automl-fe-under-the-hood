@@ -1,7 +1,7 @@
 # automl-fe-under-the-hood
 
-Experiments and numbers behind the Medium article "What automated feature engineering really does under the
-hood" (sections and claim ids in [article/README.md](article/README.md)). Open data (OpenML) and open code only.
+Experiments and numbers behind the Medium article
+["Inside six automatic feature engineering tools: nine families of tricks tested on 50 datasets"](https://iliaekhlakov.medium.com/inside-six-automatic-feature-engineering-tools-nine-families-of-tricks-tested-on-50-datasets-a6ac9404bb22) (sections and claim ids in [article/README.md](article/README.md)). Open data (OpenML) and open code only.
 
 The question: what the feature generators of AutoGluon, LightAutoML, OpenFE, autofeat, MLJAR and skrub
 actually do, and whether their features help a downstream LightGBM or CatBoost. The benchmark has 50 primary
