@@ -1,5 +1,7 @@
 # exp02 AutoGluon ablation
 
+Article: ["AutoGluon beat a default LightGBM on 12 of 12 datasets. I took the ensemble apart to see why"](https://iliaekhlakov.medium.com/autogluon-beat-a-default-lightgbm-on-12-of-12-datasets-i-took-the-ensemble-apart-to-see-why-4887dc9d046e).
+
 What in AutoGluon's gain comes from new features, from model diversity, from stacking, and from the
 portfolio. 12 datasets (4 per task type, rule below), repeat 0, 5 outer folds, `time_limit=600`,
 log loss or RMSE as the eval metric, one unit at a time on the whole machine. Arms: 7 main ones (`worker.py`
