@@ -1,4 +1,4 @@
-# exp10: round cap (external review, 2026-12-02)
+# exp10: round cap
 
 `make exp10` refits the exp04 arms and the exp09 arms (`base_numcast`, `base_codes`, the CatBoost one-hot probe
 `base_onehot255`) on fps_benchmark and auction_verification, all 10 splits, from the cached generator outputs. Each fit is the
@@ -79,4 +79,4 @@ wall-robot-navigation) and 1 with LightGBM (visualizing_soil): 716 fits, 396 of 
 13.9 of them in the capped fits (`fit_wall_s` in `results/tidy/exp04.parquet`; each fit is single-threaded), plus 54 CatBoost
 fits on pendigits, texture and wall-robot-navigation that timed out at 3,600 s. With limits ten times higher, and taking three
 times as long per capped fit as a floor, the rerun is about 59 fit-hours or more without the timed-out fits, about 15 hours at 4 fits
-in parallel, over the 6 hours the review request set as the bound for running it.
+in parallel, more than the 6-hour budget set for this experiment.

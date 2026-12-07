@@ -28,8 +28,8 @@ numeric column (both arms skip them), socmob has one (`mljar_golden` skips it). 
   in loss); `lama_adv` is worse in three of them and `manual_baseline` in one
   (`results/figures/exp04/median_effect_*.svg`).
 - The one Holm-significant across-dataset effect (Holm over the 9 arms of each task and model, not over all 72 tests) is negative: `lama_adv` on regression makes RMSE worse
-  (claims `s4_lama_reg_median_lgbm`, `s4_lama_reg_wilcoxon_lgbm`). Holm over all 72 cells (external review, 2026-12-02;
-  `afe.analysis.exp04_extra`, `results/tidy/exp04_holm72.csv`): that cell's p is 0.103 and no cell is below 0.05
+  (claims `s4_lama_reg_median_lgbm`, `s4_lama_reg_wilcoxon_lgbm`). Holm over all 72 cells
+  (`afe.analysis.exp04_extra`, `results/tidy/exp04_holm72.csv`): that cell's p is 0.103 and no cell is below 0.05
   (`s4_holm72_*`). Under the complete-cases rule, Holm within the 9 arms picks the same single cell (p 0.0129).
 - Effect range per arm, model and metric (`results/tidy/exp04_effect_range.csv`, `s4_range_*`; base-fallback rule; for log
   loss and RMSE the relative reduction of the mean loss over the splits, 1 - arm mean / base mean, log loss pooling binary and

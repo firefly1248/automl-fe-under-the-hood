@@ -30,7 +30,7 @@ limit and repeats identically, so the bound rests on pol alone. On that basis th
 with the caveat that the spread is measured on 2 datasets of 12; the sign count stays the headline and the CI count is given
 next to it (decided by the author 2026-11-19). The tables and dots colour by the fold CI.
 
-From v1.2 (external review, 2026-12-02) "clearly better" and "clearly worse" mean the Nadeau-Bengio corrected t-test over
+From v1.2 "clearly better" and "clearly worse" mean the Nadeau-Bengio corrected t-test over
 the 5 folds rejects zero at p < 0.05 (`article/README.md`; `exp02_contrasts_nb.csv`, `exp02_contrasts_summary_nb.csv`, claims
 `s2_*_nb_*`); the fold-bootstrap counts below are kept after a slash as `NB/bootstrap`. Binary datasets also get AUC
 (`metric == 'auc'` in the same tables, `exp02_contrasts_nb_table`).

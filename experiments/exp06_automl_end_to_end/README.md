@@ -16,8 +16,8 @@ or RMSE (regression), mean over folds per dataset with a fold-bootstrap 95% CI. 
 only, not between repeated runs of a time-limited tool. The noise measurement (below) shows it matters for `h2o` (5 to 10
 points) and not for `lama` or `ag_best` (at most 0.4 points). Decided by the author 2026-11-19: "clearly better" or "clearly
 worse" (the fold CI excludes zero) may be said for `lama` over `ag_best`, with the caveat that the spread is measured on 2
-datasets; for `h2o` the text uses sign counts only. The tables and dots colour by the fold CI. From v1.2 (external review,
-2026-12-02) "clearly" means the Nadeau-Bengio corrected t-test over the 5 folds (`article/README.md`, `exp06_contrasts_nb.csv`,
+datasets; for `h2o` the text uses sign counts only. The tables and dots colour by the fold CI. From v1.2
+"clearly" means the Nadeau-Bengio corrected t-test over the 5 folds (`article/README.md`, `exp06_contrasts_nb.csv`,
 `s6_*_nb_*`); the bootstrap counts are given beside it as `NB/bootstrap`.
 
 ## Findings (descriptive; 4 binary, 2 multiclass, 4 regression datasets)
